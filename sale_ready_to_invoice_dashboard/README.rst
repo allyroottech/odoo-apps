@@ -49,8 +49,11 @@ Installation
    alongside the standard ``sale_management`` and ``sale_stock`` apps.
 2. Update the apps list in Odoo and install **Sale Ready to Invoice
    Dashboard**.
-3. Assign the "See All Salespersons" access right (Settings, Users) to
-   anyone who should see every pending order rather than just their own.
+3. Assign the "See All Salespersons" access right to anyone who should
+   see every pending order rather than just their own: Settings, Users,
+   open the user, Access Rights tab, Sales section, set **Ready to
+   Invoice** to "See All Salespersons".
+   This right includes the basic Sales "Own Documents Only" access.
 
 Usage
 -----

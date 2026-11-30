@@ -21,7 +21,7 @@
 
 {
     'name': 'Sale Order Line Bulk Operations',
-    'version': '19.0.1.0.2',
+    'version': '20.0.1.0.2',
     'category': 'Sales',
     'summary': 'Filter, preview, bulk-update and safely undo changes across Sale Order Lines',
     'description': """
@@ -52,7 +52,7 @@ Workflow: Filter -> Select -> Preview -> Apply -> History -> Undo
     'depends': ['sale_management'],
     'data': [
         'security/bulk_operations_security.xml',
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'data/ir_sequence_data.xml',
         'wizard/sale_order_line_bulk_update_views.xml',
         'views/sale_order_line_views.xml',
@@ -60,6 +60,11 @@ Workflow: Filter -> Select -> Preview -> Apply -> History -> Undo
         'views/sale_order_views.xml',
         'views/bulk_operations_menus.xml',
     ],
+    'assets': {
+        'web.assets_tests': [
+            'sale_order_line_bulk_operations/static/tests/tours/**/*',
+        ],
+    },
     'installable': True,
     'application': False,
     'license': 'LGPL-3',

@@ -18,7 +18,9 @@
                             a condition and a value. Add more rules to combine them.
                         </div>
                         <field name="line_filter_domain" widget="domain" nolabel="1" colspan="2"
-                               options="{'model': 'sale.order.line.bulk.filter.fields', 'in_dialog': true}"/>
+                               options="{'model': 'sale.order.line.bulk.filter.fields', 'in_dialog': true}"
+                               context="{'bulk_scope_line_ids': original_line_ids}"/>
+                        <field name="original_line_ids" invisible="1"/>
                         <div colspan="2">
                             <button name="action_apply_filters" string="Apply Filters"
                                     type="object" class="btn-primary"/>
@@ -87,7 +89,8 @@
                     <button name="action_preview" string="Preview" type="object" class="btn-primary" invisible="state != 'select'"/>
                     <button name="action_apply" string="Apply Changes" type="object" class="btn-primary"
                             invisible="state != 'preview'"
-                            confirm="This will update the eligible Sale Order Lines. Continue?"/>
+                            confirm="This will update the eligible Sale Order Lines. Continue?"
+                            confirm-title="Apply Changes"/>
                     <button name="action_back" string="Back" type="object" invisible="state != 'preview'"/>
                     <button string="Cancel" special="cancel"/>
                 </footer>

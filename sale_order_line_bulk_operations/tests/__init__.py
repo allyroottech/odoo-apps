@@ -29,3 +29,7 @@ from . import test_undo
 from . import test_multi_company
 from . import test_order_button
 from . import test_filter_fields_view
+from . import test_coverage_matrix
+from . import test_tour
+from . import test_action_titles
+from . import test_filter_scope

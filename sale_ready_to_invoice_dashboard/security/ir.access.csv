@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+sale_order_ready_to_invoice_rule_see_all,Ready to Invoice: See All Salespersons,sale.order,group_ready_to_invoice_see_all,cru,

@@ -31,14 +31,20 @@ import subprocess
 import tarfile
 import tempfile
 import time
+import warnings
 import zipfile
 from urllib.parse import quote
 
 from markupsafe import Markup
+from PIL import Image
 
 from odoo import http
 from odoo.addons.mail.tools.discuss import add_guest_to_context
-from odoo.http import content_disposition, request
+from odoo.http import request
+from odoo.http.stream import content_disposition
+# Importing odoo.tools.image restricts PIL to the safe plugin subset Odoo
+# allows (BMP, GIF, JPEG, PNG, ICO, ...): we never load extra decoders.
+from odoo.tools import image as _odoo_image  # noqa: F401
 
 _logger = logging.getLogger(__name__)
 
@@ -89,6 +95,16 @@ class ChatterAttachmentPreviewController(http.Controller):
     # that under-reports its size can't be used to exhaust server memory
     # (a "zip bomb").
     _ENTRY_PREVIEW_MAX_BYTES = 20 * 1024 * 1024
+
+    @staticmethod
+    def _raw_bytes(attachment):
+        """Return the attachment content as plain ``bytes``.
+
+        Since Odoo 20 binary fields hold a lazy ``BinaryValue`` proxy instead
+        of ``bytes``: it supports the buffer protocol but neither slicing nor
+        ``len()``, which the previews below rely on."""
+        raw = attachment.raw
+        return bytes(raw) if raw else b""
 
     def _get_attachment(self, attachment_id, access_token=None):
         try:
@@ -146,7 +162,7 @@ class ChatterAttachmentPreviewController(http.Controller):
         """True only for plain ZIP archives, not OOXML/ODF documents.
         OOXML (docx/xlsx/pptx) always contain [Content_Types].xml.
         ODF (odt/ods/odp) always contain a 'mimetype' entry."""
-        content = attachment.raw or b""
+        content = self._raw_bytes(attachment)
         try:
             buf = io.BytesIO(content)
             if not zipfile.is_zipfile(buf):
@@ -162,28 +178,67 @@ class ChatterAttachmentPreviewController(http.Controller):
             return False
         return True
 
-    def _zip_data(self, attachment, url_prefix, max_entries=1000):
-        content = attachment.raw or b""
-        entries, truncated = [], False
-        try:
-            with zipfile.ZipFile(io.BytesIO(content)) as zf:
-                members = zf.infolist()
-                total = len(members)
-                for info in members[:max_entries]:
-                    depth = max(0, info.filename.rstrip("/").count("/"))
-                    is_dir = info.filename.endswith("/")
-                    entries.append({
-                        "name": info.filename,
-                        "basename": info.filename.rstrip("/").rsplit("/", 1)[-1] or info.filename,
-                        "size": self._fmt_size(info.file_size) if not is_dir else "",
-                        "is_dir": is_dir,
-                        "depth": depth,
-                        "date": "%04d-%02d-%02d" % info.date_time[:3] if info.date_time[0] > 1980 else "",
-                        "entry_url": "" if is_dir else (url_prefix + quote(info.filename, safe="")),
+    def _build_listing(self, members, url_prefix, max_entries):
+        """Build the archive listing rows from `members`, an iterable of
+        ``(name, is_dir, size, date)`` tuples in archive order.
+
+        Archives very often omit explicit directory entries (e.g.
+        ``zipfile.writestr('docs/spec.txt', ...)``, ``tar`` without dir
+        members): the missing parent folders are synthesized so every file
+        is shown under its folder. Explicit folder entries are never
+        duplicated (a synthesized row is upgraded in place when the explicit
+        entry shows up later). Synthesized rows count towards
+        `max_entries`, which bounds the size of the rendered page. Rows are
+        returned in tree order (sorted path component by component)."""
+        rows, dirs = [], {}
+        truncated = False
+        for name, is_dir, size, date in members:
+            key = name.rstrip("/") if name.rstrip("/") else name
+            parts = key.split("/")
+            new_rows = []
+            for i in range(1, len(parts)):
+                parent = "/".join(parts[:i])
+                if parent not in dirs:
+                    new_rows.append({
+                        "_key": parent,
+                        "_parts": tuple(parts[:i]),
+                        "name": parent + "/",
+                        "basename": parts[i - 1] or "/",
+                        "size": "",
+                        "is_dir": True,
+                        "depth": i - 1,
+                        "date": "",
+                        "entry_url": "",
                     })
-                truncated = total > max_entries
-        except zipfile.BadZipFile:
-            pass
+            existing = dirs.get(key) if is_dir else None
+            needed = len(new_rows) + (0 if existing else 1)
+            if len(rows) + needed > max_entries:
+                truncated = True
+                break
+            for row in new_rows:
+                dirs[row["_key"]] = row
+                rows.append(row)
+            if existing:
+                # explicit entry for an already listed folder: keep one row
+                existing["date"] = existing["date"] or date
+                existing["name"] = name
+                continue
+            row = {
+                "_key": key,
+                "_parts": tuple(parts),
+                "name": name,
+                "basename": parts[-1] or name,
+                "size": "" if is_dir else self._fmt_size(size),
+                "is_dir": is_dir,
+                "depth": len(parts) - 1,
+                "date": date,
+                "entry_url": "" if is_dir else (url_prefix + quote(name, safe="")),
+            }
+            if is_dir:
+                dirs[key] = row
+            rows.append(row)
+        rows.sort(key=lambda r: r["_parts"])
+        entries = [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows]
         return {
             "zip_entries": entries,
             "zip_count": len([e for e in entries if not e["is_dir"]]),
@@ -192,51 +247,48 @@ class ChatterAttachmentPreviewController(http.Controller):
             "zip_max": max_entries,
         }
 
+    def _zip_data(self, attachment, url_prefix, max_entries=1000):
+        content = self._raw_bytes(attachment)
+        try:
+            with zipfile.ZipFile(io.BytesIO(content)) as zf:
+                members = [
+                    (
+                        info.filename,
+                        info.filename.endswith("/"),
+                        info.file_size,
+                        "%04d-%02d-%02d" % info.date_time[:3] if info.date_time[0] > 1980 else "",
+                    )
+                    for info in zf.infolist()
+                ]
+        except zipfile.BadZipFile:
+            members = []
+        return self._build_listing(members, url_prefix, max_entries)
+
     def _is_tar(self, attachment):
         try:
-            with tarfile.open(fileobj=io.BytesIO(attachment.raw or b"")):
+            with tarfile.open(fileobj=io.BytesIO(self._raw_bytes(attachment))):
                 pass
             return True
         except tarfile.TarError:
             return False
 
     def _tar_data(self, attachment, url_prefix, max_entries=1000):
-        content = attachment.raw or b""
-        entries, truncated = [], False
+        content = self._raw_bytes(attachment)
+        members = []
         try:
             with tarfile.open(fileobj=io.BytesIO(content)) as tf:
-                members = tf.getmembers()
-                total = len(members)
-                for m in members[:max_entries]:
-                    is_dir = m.isdir()
-                    depth = max(0, m.name.count("/"))
-                    basename = m.name.rsplit("/", 1)[-1] or m.name
+                for m in tf.getmembers():
                     try:
                         date = time.strftime("%Y-%m-%d", time.gmtime(m.mtime)) if m.mtime else ""
                     except (OSError, OverflowError):
                         date = ""
-                    entries.append({
-                        "name": m.name,
-                        "basename": basename,
-                        "size": self._fmt_size(m.size) if not is_dir else "",
-                        "is_dir": is_dir,
-                        "depth": depth,
-                        "date": date,
-                        "entry_url": "" if is_dir else (url_prefix + quote(m.name, safe="")),
-                    })
-                truncated = total > max_entries
+                    members.append((m.name, m.isdir(), m.size, date))
         except tarfile.TarError:
-            pass
-        return {
-            "zip_entries": entries,
-            "zip_count": len([e for e in entries if not e["is_dir"]]),
-            "zip_dir_count": len([e for e in entries if e["is_dir"]]),
-            "zip_truncated": truncated,
-            "zip_max": max_entries,
-        }
+            members = []
+        return self._build_listing(members, url_prefix, max_entries)
 
     def _is_text(self, attachment):
-        raw = attachment.raw or b""
+        raw = self._raw_bytes(attachment)
         if not raw:
             return False
         sample = raw[:8192]
@@ -246,11 +298,100 @@ class ChatterAttachmentPreviewController(http.Controller):
         except (UnicodeDecodeError, ValueError):
             return False
 
+    @staticmethod
+    def _looks_like_markdown(name, mimetype):
+        """Markdown is detected by mimetype or by filename extension
+        (.md / .markdown) — the same rule for attachments and archive entries."""
+        if "markdown" in (mimetype or ""):
+            return True
+        return (name or "").lower().endswith((".md", ".markdown"))
+
     def _is_markdown(self, attachment):
         """Detect markdown by mimetype or by filename extension (.md / .markdown)."""
-        if "markdown" in (attachment.mimetype or ""):
-            return True
-        return (attachment.name or "").lower().endswith((".md", ".markdown"))
+        return self._looks_like_markdown(attachment.name, attachment.mimetype)
+
+    @staticmethod
+    def _safe_json(text):
+        """JSON-encode `text` so it is safe to embed inside a <script> tag."""
+        return Markup(
+            json.dumps(text)
+            .replace("<", "\\u003c")
+            .replace(">", "\\u003e")
+            .replace("&", "\\u0026")
+        )
+
+    # Raster formats every mainstream browser renders in an <img>, keyed by
+    # their magic bytes, with the matching PIL format name used to confirm
+    # the header really parses (None: no PIL decoder allowed by Odoo, the
+    # structural check on the magic bytes is used alone).
+    _BROWSER_IMAGE_MIMETYPES = {
+        "png": "image/png",
+        "jpeg": "image/jpeg",
+        "gif": "image/gif",
+        "webp": "image/webp",
+        "bmp": "image/bmp",
+        "ico": "image/x-icon",
+        "avif": "image/avif",
+        "svg": "image/svg+xml",
+    }
+
+    @staticmethod
+    def _sniff_raster(head):
+        """Return (format, PIL format names) for a known browser raster
+        signature at the start of `head`, else (None, None)."""
+        if head.startswith(b"\x89PNG\r\n\x1a\n"):
+            return "png", ("PNG",)
+        if head.startswith(b"\xff\xd8\xff"):
+            return "jpeg", ("JPEG",)
+        if head[:6] in (b"GIF87a", b"GIF89a"):
+            return "gif", ("GIF",)
+        if head[:4] == b"RIFF" and head[8:12] == b"WEBP" and head[12:16] in (b"VP8 ", b"VP8L", b"VP8X"):
+            return "webp", None
+        if head[:2] == b"BM":
+            return "bmp", ("BMP",)
+        if head[:4] in (b"\x00\x00\x01\x00", b"\x00\x00\x02\x00"):
+            return "ico", ("ICO", "CUR")
+        if head[4:8] == b"ftyp" and head[8:12] in (b"avif", b"avis"):
+            return "avif", None
+        return None, None
+
+    @staticmethod
+    def _looks_like_svg(data):
+        head = data[:4096].decode("utf-8", errors="ignore").lstrip("\ufeff \t\r\n").lower()
+        return head.startswith("<") and "<svg" in head
+
+    @classmethod
+    def _browser_image_format(cls, data, mimetype=""):
+        """Return the format name ('png', 'jpeg', 'gif', 'webp', 'bmp',
+        'ico', 'avif' or 'svg') when `data` is an image a browser can really
+        display in an <img>, else None.
+
+        Odoo's mimetype guessing can label arbitrary bytes as an image
+        (e.g. random data as ``image/x-tga``), and formats like TGA or TIFF
+        are not rendered by browsers anyway: rendering those as an <img>
+        only shows a broken-image icon. The content is checked instead: a
+        known signature, confirmed by parsing the header with PIL (limited
+        to the decoders Odoo itself allows — nothing is decoded beyond the
+        header). SVG is text and needs the SVG content type to render, so
+        it is accepted only when the declared mimetype says SVG too."""
+        if not data:
+            return None
+        if "svg" in (mimetype or ""):
+            return "svg" if cls._looks_like_svg(data) else None
+        fmt, pil_formats = cls._sniff_raster(data[:32])
+        if not fmt:
+            return None
+        if pil_formats:
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", Image.DecompressionBombWarning)
+                    with Image.open(io.BytesIO(data), formats=pil_formats) as img:
+                        width, height = img.size
+                if not (width and height):
+                    return None
+            except Exception:  # noqa: BLE001 — any parse failure means "not displayable"
+                return None
+        return fmt
 
     def _spreadsheet_format(self, attachment):
         """Detect spreadsheet sub-format from the attachment mimetype. Returns 'csv', 'xls',
@@ -273,7 +414,7 @@ class ChatterAttachmentPreviewController(http.Controller):
 
     def _spreadsheet_data(self, attachment, fmt, max_rows=300, max_cols=60):
         rows, sheet_name, truncated = [], "", False
-        content = attachment.raw or b""
+        content = self._raw_bytes(attachment)
 
         if fmt == "xlsx":
             import openpyxl  # noqa: PLC0415
@@ -380,7 +521,8 @@ class ChatterAttachmentPreviewController(http.Controller):
         """Detect the attachment's preview type and populate `values` with
         whatever the matching template needs. Raises on failure — see
         `preview()`, which is the only caller and always handles it."""
-        if mimetype.startswith("image/"):
+        declared_image = mimetype.startswith("image/")
+        if declared_image and self._browser_image_format(self._raw_bytes(attachment), mimetype):
             values["preview_type"] = "image"
             values["image_url"] = self._image_url(attachment, access_token=access_token)
         elif mimetype.startswith("video/"):
@@ -400,19 +542,13 @@ class ChatterAttachmentPreviewController(http.Controller):
                 values["preview_type"] = "spreadsheet"
                 values.update(self._spreadsheet_data(attachment, fmt))
             elif self._is_markdown(attachment):
-                raw = attachment.raw or b""
+                raw = self._raw_bytes(attachment)
                 text = raw[:self._TEXT_PREVIEW_MAX_BYTES].decode("utf-8", errors="replace")
                 if len(raw) > self._TEXT_PREVIEW_MAX_BYTES:
                     text += "\n\n… (preview truncated at 2 MB)"
-                # Escape <, >, & so the JSON is safe to embed inside a <script> tag.
-                safe_json = (
-                    json.dumps(text)
-                    .replace("<", "\\u003c")
-                    .replace(">", "\\u003e")
-                    .replace("&", "\\u0026")
-                )
                 values["preview_type"] = "markdown"
-                values["markdown_json"] = Markup(safe_json)
+                values["markdown_json"] = self._safe_json(text)
+                values["back_url"] = ""
             elif self._is_raw_zip(attachment):
                 base = f"/chatter_attachment_preview/zip_entry/{attachment.id}"
                 url_prefix = (
@@ -432,21 +568,24 @@ class ChatterAttachmentPreviewController(http.Controller):
                 values["zip_back_url"] = values["content_url"]
                 values.update(self._tar_data(attachment, url_prefix))
             elif self._is_text(attachment):
-                raw = attachment.raw or b""
+                raw = self._raw_bytes(attachment)
                 text = raw[:self._TEXT_PREVIEW_MAX_BYTES].decode("utf-8", errors="replace")
                 if len(raw) > self._TEXT_PREVIEW_MAX_BYTES:
                     text += "\n\n… (preview truncated at 2 MB)"
                 ext = os.path.splitext(attachment.name or "")[1].lstrip(".").lower()
-                safe_json = (
-                    json.dumps(text)
-                    .replace("<", "\\u003c")
-                    .replace(">", "\\u003e")
-                    .replace("&", "\\u0026")
-                )
                 values["preview_type"] = "text"
-                values["text_json"] = Markup(safe_json)
+                values["text_json"] = self._safe_json(text)
                 values["text_lang"] = ext
                 values["back_url"] = ""
+            elif declared_image:
+                # Labelled as an image but not one a browser can display
+                # (TGA, TIFF, random bytes mis-detected as an image, …).
+                values["preview_type"] = "notice"
+                values["notice_title"] = "This file cannot be previewed"
+                values["notice_body"] = (
+                    "Your browser cannot display this file format. "
+                    "You can download the file instead."
+                )
             else:
                 # Office documents (docx, pptx, odt, rtf, …) — LibreOffice converts to PDF.
                 converted_url = f"/chatter_attachment_preview/pdf/{attachment.id}"
@@ -454,6 +593,71 @@ class ChatterAttachmentPreviewController(http.Controller):
                     converted_url += f"?access_token={quote(access_token)}"
                 values["preview_type"] = "office"
                 values["converted_url"] = converted_url
+
+    def _render_archive_entry(self, name, entry_bytes, back_url, download_hint):
+        """Render one ZIP/TAR entry: a browser-displayable image is served
+        raw; markdown is rendered (same renderer and sanitisation as
+        top-level attachments); other text goes to the code viewer;
+        anything else gets a notice. Every rendered page keeps the
+        "← Back" link to the archive listing."""
+        guessed, _ = mimetypes.guess_type(name)
+        mimetype = guessed or "application/octet-stream"
+
+        if mimetype.startswith("image/"):
+            # SVG is never served raw from an archive: an untrusted SVG
+            # opened as a same-origin document could run script. Like any
+            # other non-displayable "image", it falls through to the text /
+            # notice handling below.
+            fmt = self._browser_image_format(entry_bytes)
+            if fmt:
+                return request.make_response(entry_bytes, [
+                    ("Content-Type", self._BROWSER_IMAGE_MIMETYPES[fmt]),
+                    ("Content-Length", str(len(entry_bytes))),
+                    ("X-Content-Type-Options", "nosniff"),
+                ])
+
+        # Try to read as text (explicit text types + heuristic UTF-8 check)
+        text = None
+        if (
+            mimetype.startswith("text/")
+            or mimetype in ("application/json", "application/javascript",
+                            "application/xml", "application/x-sh")
+        ):
+            text = entry_bytes.decode("utf-8", errors="replace")
+        else:
+            try:
+                decoded = entry_bytes.decode("utf-8")
+                if "\x00" not in decoded:
+                    text = decoded
+            except (UnicodeDecodeError, ValueError):
+                pass
+
+        if text is not None:
+            if len(text) > self._TEXT_PREVIEW_MAX_BYTES:
+                text = text[:self._TEXT_PREVIEW_MAX_BYTES] + "\n\n… (preview truncated at 2 MB)"
+            values = {
+                "name": name,
+                "back_url": back_url,
+                "content_url": "",
+                "download_url": "",
+            }
+            if self._looks_like_markdown(name, mimetype):
+                values["preview_type"] = "markdown"
+                values["markdown_json"] = self._safe_json(text)
+            else:
+                values["preview_type"] = "text"
+                values["text_json"] = self._safe_json(text)
+                values["text_lang"] = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+            return self._render_preview(values)
+
+        return self._render_preview({
+            "name": name,
+            "preview_type": "notice",
+            "notice_title": "Cannot preview this file",
+            "notice_body": f"Binary file ({mimetype}) — {download_hint}.",
+            "content_url": "",
+            "download_url": back_url,
+        })
 
     @http.route(
         "/chatter_attachment_preview/zip_entry/<int:attachment_id>",
@@ -467,7 +671,7 @@ class ChatterAttachmentPreviewController(http.Controller):
             back_url += f"?access_token={quote(access_token)}"
 
         try:
-            with zipfile.ZipFile(io.BytesIO(attachment.raw or b"")) as zf:
+            with zipfile.ZipFile(io.BytesIO(self._raw_bytes(attachment))) as zf:
                 info = zf.getinfo(path)
                 if info.file_size > self._ENTRY_PREVIEW_MAX_BYTES:
                     entry_bytes, too_large = b"", True
@@ -492,59 +696,8 @@ class ChatterAttachmentPreviewController(http.Controller):
                 "download_url": back_url,
             })
 
-        guessed, _ = mimetypes.guess_type(name)
-        mimetype = guessed or "application/octet-stream"
-
-        if mimetype.startswith("image/"):
-            return request.make_response(entry_bytes, [
-                ("Content-Type", mimetype),
-                ("Content-Length", str(len(entry_bytes))),
-            ])
-
-        # Try to read as text (explicit text types + heuristic UTF-8 check)
-        text = None
-        if (
-            mimetype.startswith("text/")
-            or mimetype in ("application/json", "application/javascript",
-                            "application/xml", "application/x-sh")
-        ):
-            text = entry_bytes.decode("utf-8", errors="replace")
-        else:
-            try:
-                decoded = entry_bytes.decode("utf-8")
-                if "\x00" not in decoded:
-                    text = decoded
-            except (UnicodeDecodeError, ValueError):
-                pass
-
-        if text is not None:
-            if len(text) > self._TEXT_PREVIEW_MAX_BYTES:
-                text = text[:self._TEXT_PREVIEW_MAX_BYTES] + "\n\n… (preview truncated at 2 MB)"
-            ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
-            safe_json = (
-                json.dumps(text)
-                .replace("<", "\\u003c")
-                .replace(">", "\\u003e")
-                .replace("&", "\\u0026")
-            )
-            return self._render_preview({
-                "name": name,
-                "preview_type": "text",
-                "text_json": Markup(safe_json),
-                "text_lang": ext,
-                "back_url": back_url,
-                "content_url": "",
-                "download_url": "",
-            })
-
-        return self._render_preview({
-            "name": name,
-            "preview_type": "notice",
-            "notice_title": "Cannot preview this file",
-            "notice_body": f"Binary file ({mimetype}) — open the ZIP to download it.",
-            "content_url": "",
-            "download_url": back_url,
-        })
+        return self._render_archive_entry(
+            name, entry_bytes, back_url, "open the ZIP to download it")
 
     @http.route(
         "/chatter_attachment_preview/tar_entry/<int:attachment_id>",
@@ -558,7 +711,7 @@ class ChatterAttachmentPreviewController(http.Controller):
             back_url += f"?access_token={quote(access_token)}"
 
         try:
-            with tarfile.open(fileobj=io.BytesIO(attachment.raw or b"")) as tf:
+            with tarfile.open(fileobj=io.BytesIO(self._raw_bytes(attachment))) as tf:
                 member = tf.getmember(path)
                 if member.size > self._ENTRY_PREVIEW_MAX_BYTES:
                     entry_bytes, too_large = b"", True
@@ -587,57 +740,8 @@ class ChatterAttachmentPreviewController(http.Controller):
                 "download_url": back_url,
             })
 
-        guessed, _ = mimetypes.guess_type(name)
-        mimetype = guessed or "application/octet-stream"
-
-        if mimetype.startswith("image/"):
-            return request.make_response(entry_bytes, [
-                ("Content-Type", mimetype),
-                ("Content-Length", str(len(entry_bytes))),
-            ])
-
-        text = None
-        if mimetype.startswith("text/") or mimetype in (
-            "application/json", "application/javascript",
-            "application/xml", "application/x-sh",
-        ):
-            text = entry_bytes.decode("utf-8", errors="replace")
-        else:
-            try:
-                decoded = entry_bytes.decode("utf-8")
-                if "\x00" not in decoded:
-                    text = decoded
-            except (UnicodeDecodeError, ValueError):
-                pass
-
-        if text is not None:
-            if len(text) > self._TEXT_PREVIEW_MAX_BYTES:
-                text = text[:self._TEXT_PREVIEW_MAX_BYTES] + "\n\n… (preview truncated at 2 MB)"
-            ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
-            safe_json = (
-                json.dumps(text)
-                .replace("<", "\\u003c")
-                .replace(">", "\\u003e")
-                .replace("&", "\\u0026")
-            )
-            return self._render_preview({
-                "name": name,
-                "preview_type": "text",
-                "text_json": Markup(safe_json),
-                "text_lang": ext,
-                "back_url": back_url,
-                "content_url": "",
-                "download_url": "",
-            })
-
-        return self._render_preview({
-            "name": name,
-            "preview_type": "notice",
-            "notice_title": "Cannot preview this file",
-            "notice_body": f"Binary file ({mimetype}) — download the archive to access it.",
-            "content_url": "",
-            "download_url": back_url,
-        })
+        return self._render_archive_entry(
+            name, entry_bytes, back_url, "download the archive to access it")
 
     @http.route(
         "/chatter_attachment_preview/pdf/<int:attachment_id>",
@@ -663,7 +767,7 @@ class ChatterAttachmentPreviewController(http.Controller):
             src = os.path.join(tmpdir, f"source.{ext}")
             try:
                 with open(src, "wb") as f:
-                    f.write(attachment.raw or b"")
+                    f.write(self._raw_bytes(attachment))
                 subprocess.run(
                     [soffice, "--headless", "--convert-to", "pdf", "--outdir", tmpdir, src],
                     check=True, timeout=45,

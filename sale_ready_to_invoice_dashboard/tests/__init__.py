@@ -20,3 +20,8 @@
 ################################################################################
 
 from . import test_ready_to_invoice_dashboard
+from . import test_fully_delivery_date
+from . import test_invoice_pipeline
+from . import test_security
+from . import test_views_and_tour
+from . import test_access_rights_form

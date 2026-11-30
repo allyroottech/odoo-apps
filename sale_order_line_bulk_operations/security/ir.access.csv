@@ -1,0 +1,10 @@
+id,name,model_id,group_id/id,operation,domain
+sale_order_line_bulk_operation_comp_rule,Bulk Operation: multi-company,sale.order.line.bulk.operation,,crud,"[('company_id', 'in', company_ids)]"
+sale_order_line_bulk_operation_personal_rule,Bulk Operation: own records,sale.order.line.bulk.operation,group_bulk_operations_user,cr,"[('user_id', '=', user.id)]"
+sale_order_line_bulk_operation_manager_rule,Bulk Operation: manager sees all,sale.order.line.bulk.operation,group_bulk_operations_manager,cru,
+sale_order_line_bulk_operation_line_comp_rule,Bulk Operation Line: multi-company,sale.order.line.bulk.operation.line,,crud,"[('company_id', 'in', company_ids)]"
+sale_order_line_bulk_operation_line_personal_rule,Bulk Operation Line: own records,sale.order.line.bulk.operation.line,group_bulk_operations_user,cr,"[('operation_id.user_id', '=', user.id)]"
+sale_order_line_bulk_operation_line_manager_rule,Bulk Operation Line: manager sees all,sale.order.line.bulk.operation.line,group_bulk_operations_manager,cru,
+access_sale_order_line_bulk_update_wizard_user,sale.order.line.bulk.update.wizard user,sale.order.line.bulk.update.wizard,group_bulk_operations_user,crud,
+access_sale_order_line_bulk_update_wizard_line_user,sale.order.line.bulk.update.wizard.line user,sale.order.line.bulk.update.wizard.line,group_bulk_operations_user,crud,
+access_sale_order_line_bulk_filter_fields_user,sale.order.line.bulk.filter.fields user,sale.order.line.bulk.filter.fields,group_bulk_operations_user,r,

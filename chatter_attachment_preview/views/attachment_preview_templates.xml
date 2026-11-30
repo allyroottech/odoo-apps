@@ -5,7 +5,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title><t t-esc="name"/> — Preview</title>
+    <title><t t-out="name"/> — Preview</title>
     <style>
         html, body {
             height: 100%;
@@ -246,6 +246,8 @@
             flex-shrink: 0;
         }
         .o_cap_md_header strong { color: #1f2933; }
+        .o_cap_md_back { color: #2563eb; text-decoration: none; margin-right: 12px; }
+        .o_cap_md_back:hover { text-decoration: underline; }
         .o_cap_md_body {
             flex: 1;
             overflow: auto;
@@ -321,7 +323,25 @@
 <div class="o_cap_shell">
 
     <t t-if="preview_type == 'image'">
-        <img class="o_cap_view" t-att-src="image_url" t-att-alt="name"/>
+        <script>
+            // Last-resort fallback: the server only picks the image renderer
+            // for content it recognises as a browser image, but if the
+            // browser still fails to decode it, swap the broken image for
+            // the download notice. Defined before the image (and wired with
+            // an inline onerror) so an early load error is never missed.
+            window.oCapImageFailed = function (img) {
+                if (img.parentNode) {
+                    img.parentNode.removeChild(img);
+                }
+                document.getElementById('o-cap-img-fallback').hidden = false;
+            };
+        </script>
+        <div id="o-cap-img-fallback" class="o_cap_img_fallback o_cap_notice" hidden="">
+            <h2>This image cannot be displayed</h2>
+            <p>Your browser cannot display this image. You can download the file instead.</p>
+            <a t-att-href="download_url">Download file</a>
+        </div>
+        <img id="o-cap-img" class="o_cap_view" t-att-src="image_url" t-att-alt="name" onerror="oCapImageFailed(this)"/>
     </t>
 
     <t t-elif="preview_type == 'video'">
@@ -344,13 +364,13 @@
         <div class="o_cap_sheet">
             <div class="o_cap_sheet_header">
                 <div>
-                    <h1><t t-esc="name"/></h1>
-                    <p>Showing <t t-esc="sheet_name"/></p>
+                    <h1><t t-out="name"/></h1>
+                    <p>Showing <t t-out="sheet_name"/></p>
                 </div>
-                <span><t t-esc="row_count"/> rows × <t t-esc="col_count"/> columns</span>
+                <span><t t-out="row_count"/> rows × <t t-out="col_count"/> columns</span>
             </div>
             <div t-if="truncated" class="o_cap_sheet_note">
-                Preview limited to first <t t-esc="max_rows"/> rows and <t t-esc="max_cols"/> columns.
+                Preview limited to first <t t-out="max_rows"/> rows and <t t-out="max_cols"/> columns.
             </div>
             <div t-if="not rows" class="o_cap_notice" style="margin: auto;">
                 <h2>No data found in this spreadsheet</h2>
@@ -360,16 +380,16 @@
                     <thead>
                         <tr>
                             <t t-foreach="col_headers" t-as="header">
-                                <th><t t-esc="header"/></th>
+                                <th><t t-out="header"/></th>
                             </t>
                         </tr>
                     </thead>
                     <tbody>
                         <t t-foreach="rows" t-as="row">
                             <tr>
-                                <th class="o_cap_row_header"><t t-esc="row_index + 1"/></th>
+                                <th class="o_cap_row_header"><t t-out="row_index + 1"/></th>
                                 <t t-foreach="row" t-as="cell">
-                                    <td><t t-esc="cell"/></td>
+                                    <td><t t-out="cell"/></td>
                                 </t>
                             </tr>
                         </t>
@@ -385,7 +405,7 @@
                 <t t-if="back_url">
                     <a t-att-href="back_url" class="o_cap_text_back">← Back</a>
                 </t>
-                <span class="o_cap_text_filename"><t t-esc="name"/></span>
+                <span class="o_cap_text_filename"><t t-out="name"/></span>
             </div>
             <div class="o_cap_text_body">
                 <pre id="o-cap-text-body"> </pre>
@@ -404,15 +424,15 @@
         <div class="o_cap_zip_wrap">
             <div class="o_cap_zip_header">
                 <div>
-                    <strong><t t-esc="name"/></strong>
+                    <strong><t t-out="name"/></strong>
                     <div class="o_cap_zip_meta">
-                        <t t-esc="zip_count"/> file(s)<t t-if="zip_dir_count">, <t t-esc="zip_dir_count"/> folder(s)</t>
+                        <t t-out="zip_count"/> file(s)<t t-if="zip_dir_count">, <t t-out="zip_dir_count"/> folder(s)</t>
                     </div>
                 </div>
             </div>
             <t t-if="zip_truncated">
                 <div class="o_cap_zip_note">
-                    Showing first <t t-esc="zip_max"/> entries.
+                    Showing first <t t-out="zip_max"/> entries.
                 </div>
             </t>
             <div class="o_cap_zip_list">
@@ -421,13 +441,13 @@
                          t-attf-style="padding-left: #{16 + entry['depth'] * 20}px">
                         <span class="o_cap_zip_icon"><t t-if="entry['is_dir']">📁</t><t t-else="">📄</t></span>
                         <t t-if="entry['is_dir']">
-                            <span class="o_cap_zip_name"><t t-esc="entry['basename']"/></span>
+                            <span class="o_cap_zip_name"><t t-out="entry['basename']"/></span>
                         </t>
                         <t t-else="">
-                            <a t-att-href="entry['entry_url']" class="o_cap_zip_name"><t t-esc="entry['basename']"/></a>
+                            <a t-att-href="entry['entry_url']" class="o_cap_zip_name"><t t-out="entry['basename']"/></a>
                         </t>
-                        <span class="o_cap_zip_size"><t t-esc="entry['size']"/></span>
-                        <span class="o_cap_zip_date"><t t-esc="entry['date']"/></span>
+                        <span class="o_cap_zip_size"><t t-out="entry['size']"/></span>
+                        <span class="o_cap_zip_date"><t t-out="entry['date']"/></span>
                     </div>
                 </t>
             </div>
@@ -437,7 +457,10 @@
     <t t-elif="preview_type == 'markdown'">
         <div class="o_cap_md_wrap">
             <div class="o_cap_md_header">
-                <strong><t t-esc="name"/></strong>
+                <t t-if="back_url">
+                    <a t-att-href="back_url" class="o_cap_md_back">← Back</a>
+                </t>
+                <strong><t t-out="name"/></strong>
             </div>
             <div id="o-cap-md-body" class="o_cap_md_body"> </div>
             <script type="application/json" id="o-cap-md-src"><t t-out="markdown_json"/></script>
@@ -447,8 +470,8 @@
 
     <t t-else="">
         <div class="o_cap_notice">
-            <h2><t t-esc="notice_title"/></h2>
-            <p><t t-esc="notice_body"/></p>
+            <h2><t t-out="notice_title"/></h2>
+            <p><t t-out="notice_body"/></p>
             <a t-att-href="download_url">Download file</a>
         </div>
     </t>

@@ -21,7 +21,7 @@
 
 {
     'name': 'Partner Duplicate Warning',
-    'version': '19.0.1.0.1',
+    'version': '20.0.1.0.1',
     'category': 'Contacts',
     'summary': 'Warn about contacts sharing the same email or phone number',
     'description': """
@@ -51,6 +51,11 @@
     'data': [
         'views/res_partner_views.xml',
     ],
+    'assets': {
+        'web.assets_tests': [
+            'partner_duplicate_warning/static/tests/tours/**/*',
+        ],
+    },
     'author': 'AllyRoot Tech',
     'support': 'dev@allyroottech.com',
     'images': [

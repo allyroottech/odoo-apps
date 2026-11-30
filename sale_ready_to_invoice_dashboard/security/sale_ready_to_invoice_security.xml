@@ -1,27 +1,42 @@
 <odoo>
+    <!-- A group only shows on the user form's Access Rights tab (as a
+         selection) when it belongs to a res.groups.privilege; a bare group
+         is hidden there in Odoo 20. Placed under the core "Sales" category
+         next to the Sales privilege, the user form renders
+         "Ready to Invoice: [No | See All Salespersons]". -->
+    <record id="res_groups_privilege_ready_to_invoice" model="res.groups.privilege">
+        <field name="name">Ready to Invoice</field>
+        <field name="description">Visibility of the Ready to Invoice dashboard. Without this right, salespersons only see their own orders there.</field>
+        <field name="sequence">50</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+
     <!-- Dedicated to this dashboard only - deliberately NOT tied to
          sales_team.group_sale_manager/group_sale_salesman_all_leads, so
          having general "see all orders" rights elsewhere in Sales does not
          automatically grant visibility into every salesperson's pending
-         invoices here. Must be granted explicitly. -->
-    <record id="group_ready_to_invoice_see_all" model="res.groups">
-        <field name="name">Ready to Invoice: See All Salespersons</field>
-        <field name="comment">Can see every salesperson's orders in the Ready to Invoice dashboard, independent of Sales access level.</field>
-    </record>
+         invoices here. Must be granted explicitly.
 
-    <!-- sale.order's own record rule (sale.sale_order_personal_rule) already
-         restricts a plain "group_sale_salesman" user to their own orders at
-         the ORM level - our action's domain can't override that, only add
-         to it. So actually WIDENING visibility for this new group requires
-         its own ir.rule here, OR'd in alongside the core ones. This does mean
-         a member of this group also sees every order elsewhere in Sales
-         (Quotations, etc.), since ir.rule is model-wide, not per-view - that
-         is the accepted tradeoff for keeping this independent of
-         group_sale_manager. -->
-    <record id="sale_order_ready_to_invoice_rule_see_all" model="ir.rule">
-        <field name="name">Ready to Invoice: See All Salespersons</field>
-        <field name="model_id" ref="sale.model_sale_order"/>
-        <field name="domain_force">[(1, '=', 1)]</field>
-        <field name="groups" eval="[(4, ref('group_ready_to_invoice_see_all'))]"/>
+         Implies group_sale_salesman: since Odoo 20, record rules and model
+         access rights are unified in ir.access, where a group's access record
+         grants model access by itself (it can no longer merely widen the
+         rules of an access granted by another group). Implying the basic
+         Sales right keeps the v19 semantics of "a sales user who
+         additionally sees every salesperson's orders" instead of handing
+         order access to users without any Sales right.
+
+         The matching ir.access (security/ir.access.csv) is OR'd with the
+         core sale.sale_order_personal_rule, widening a member's visibility
+         to every order. ir.access is model-wide, not per-view, so a member
+         also sees every order elsewhere in Sales (Quotations, etc.) - the
+         accepted tradeoff for keeping this independent of
+         group_sale_manager. The core multi-company restriction
+         (sale.sale_order_comp_rule) still applies. -->
+    <record id="group_ready_to_invoice_see_all" model="res.groups">
+        <field name="name">See All Salespersons</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="res_groups_privilege_ready_to_invoice"/>
+        <field name="comment">Can see every salesperson's orders in the Ready to Invoice dashboard, independent of Sales access level.</field>
+        <field name="implied_ids" eval="[Command.link(ref('sales_team.group_sale_salesman'))]"/>
     </record>
 </odoo>

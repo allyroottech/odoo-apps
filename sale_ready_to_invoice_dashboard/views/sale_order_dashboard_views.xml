@@ -17,7 +17,7 @@
                         <footer class="align-items-end">
                             <div class="d-flex flex-wrap gap-1 text-muted text-nowrap">
                                 <span>Delivered</span>
-                                <field name="fully_delivery_date" widget="remaining_days"/>
+                                <field name="fully_delivery_date" widget="relative_date"/>
                             </div>
                             <field name="user_id" widget="many2one_avatar_user" class="ms-auto"/>
                         </footer>

@@ -10,7 +10,7 @@ patch(AttachmentList.prototype, {
         if (this.canPreviewAttachment(attachment)) {
             res.unshift({
                 label: _t("Preview"),
-                icon: "fa fa-eye",
+                icon: "visibility",
                 onSelect: () => this.onClickPreviewAttachment(attachment),
             });
         }

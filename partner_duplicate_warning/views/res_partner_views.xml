@@ -9,23 +9,23 @@
                      invisible="not same_email_partner_id and not same_phone_partner_id">
                     Potential duplicate contact:
                     <span invisible="not same_email_partner_id or same_phone_partner_id">
-                        <field name="same_email_partner_id" context="{'show_address': False, 'show_vat': False}"/> (Same Email)
+                        <field name="same_email_partner_id" context="{'show_address': False, 'show_identifier': False}"/> (Same Email)
                     </span>
                     <span invisible="same_email_partner_id or not same_phone_partner_id">
-                        <field name="same_phone_partner_id" context="{'show_address': False, 'show_vat': False}"/> (Same Phone)
+                        <field name="same_phone_partner_id" context="{'show_address': False, 'show_identifier': False}"/> (Same Phone)
                     </span>
                     <span invisible="not (same_email_partner_id and same_phone_partner_id and same_email_partner_id == same_phone_partner_id)">
-                        <field name="same_email_partner_id" context="{'show_address': False, 'show_vat': False}"/> (Same Email and Phone)
+                        <field name="same_email_partner_id" context="{'show_address': False, 'show_identifier': False}"/> (Same Email and Phone)
                     </span>
                     <span invisible="not (same_email_partner_id and same_phone_partner_id and same_email_partner_id != same_phone_partner_id)">
-                        <field name="same_email_partner_id" context="{'show_address': False, 'show_vat': False}"/> (Same Email) and
-                        <field name="same_phone_partner_id" context="{'show_address': False, 'show_vat': False}"/> (Same Phone)
+                        <field name="same_email_partner_id" context="{'show_address': False, 'show_identifier': False}"/> (Same Email) and
+                        <field name="same_phone_partner_id" context="{'show_address': False, 'show_identifier': False}"/> (Same Phone)
                     </span>
                 </div>
                 <div class="alert alert-warning oe_edit_only" role="alert" name="warning_similar_email_contact"
                      invisible="not similar_email_partner_id">
                     Possible typo - similar email found:
-                    <field name="similar_email_partner_id" context="{'show_address': False, 'show_vat': False}"/>
+                    <field name="similar_email_partner_id" context="{'show_address': False, 'show_identifier': False}"/>
                 </div>
             </xpath>
         </field>

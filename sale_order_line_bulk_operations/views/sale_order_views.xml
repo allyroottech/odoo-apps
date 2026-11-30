@@ -6,7 +6,7 @@
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button class="oe_stat_button" type="object" name="action_view_bulk_operations"
-                        icon="fa-exchange"
+                        icon="swap_horiz"
                         invisible="bulk_operation_line_count == 0"
                         groups="sale_order_line_bulk_operations.group_bulk_operations_user">
                     <field name="bulk_operation_line_count" widget="statinfo" string="Bulk Updates"/>
