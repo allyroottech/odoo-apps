@@ -3,7 +3,7 @@
 #
 #    AllyRoot Tech
 #
-#    Copyright (C) 2026-TODAY AllyRoot Tech (allyroottech@gmail.com).
+#    Copyright (C) 2026-TODAY AllyRoot Tech (dev@allyroottech.com).
 #
 #    You can modify it under the terms of the GNU LESSER
 #    GENERAL PUBLIC LICENSE (LGPL v3), Version 3.
@@ -21,7 +21,7 @@
 
 {
     'name': 'Sale Order Line Bulk Operations',
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.0.2',
     'category': 'Sales',
     'summary': 'Filter, preview, bulk-update and safely undo changes across Sale Order Lines',
     'description': """
@@ -41,6 +41,7 @@ Workflow: Filter -> Select -> Preview -> Apply -> History -> Undo
 * Bulk updates can be safely undone, without overwriting later manual edits.
 """,
     'author': 'AllyRoot Tech',
+    'support': 'dev@allyroottech.com',
     'images': [
         'static/description/banner.png',
     ],

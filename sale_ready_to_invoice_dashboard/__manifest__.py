@@ -3,7 +3,7 @@
 #
 #    AllyRoot Tech
 #
-#    Copyright (C) 2026-TODAY AllyRoot Tech (allyroottech@gmail.com).
+#    Copyright (C) 2026-TODAY AllyRoot Tech (dev@allyroottech.com).
 #
 #    You can modify it under the terms of the GNU LESSER
 #    GENERAL PUBLIC LICENSE (LGPL v3), Version 3.
@@ -21,7 +21,7 @@
 
 {
     'name': 'Sale Ready to Invoice Dashboard',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Sales',
     'summary': 'Dashboard of sales orders that are fully delivered but still not invoiced',
     'description': """
@@ -50,6 +50,7 @@
         'views/sale_order_dashboard_views.xml',
     ],
     'author': 'AllyRoot Tech',
+    'support': 'dev@allyroottech.com',
     'images': [
         'static/description/banner.png',
     ],

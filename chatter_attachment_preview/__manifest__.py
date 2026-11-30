@@ -3,7 +3,7 @@
 #
 #    AllyRoot Tech
 #
-#    Copyright (C) 2026-TODAY AllyRoot Tech (allyroottech@gmail.com).
+#    Copyright (C) 2026-TODAY AllyRoot Tech (dev@allyroottech.com).
 #
 #    You can modify it under the terms of the GNU LESSER
 #    GENERAL PUBLIC LICENSE (LGPL v3), Version 3.
@@ -35,10 +35,10 @@ Office documents (.docx, .pptx, .odt, ...) and legacy/modern spreadsheets
 If that software isn't installed, the module still installs and runs fine — those
 specific formats simply show a download notice until it is added.
 """,
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.1.1",
     "category": "Productivity",
     "author": "AllyRoot Tech",
-    "support": "allyroottech@gmail.com",
+    "support": "dev@allyroottech.com",
     "license": "LGPL-3",
     "depends": ["mail", "web"],
     "data": [

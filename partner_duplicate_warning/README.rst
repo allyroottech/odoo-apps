@@ -72,4 +72,4 @@ Support
 -------
 
 AllyRoot Tech
-allyroottech@gmail.com
+dev@allyroottech.com

@@ -3,7 +3,7 @@
 #
 #    AllyRoot Tech
 #
-#    Copyright (C) 2026-TODAY AllyRoot Tech (allyroottech@gmail.com).
+#    Copyright (C) 2026-TODAY AllyRoot Tech (dev@allyroottech.com).
 #
 #    You can modify it under the terms of the GNU LESSER
 #    GENERAL PUBLIC LICENSE (LGPL v3), Version 3.
