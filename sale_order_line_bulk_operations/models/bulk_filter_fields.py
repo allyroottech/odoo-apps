@@ -20,6 +20,7 @@
 ################################################################################
 
 from odoo import fields, models, tools
+from odoo.fields import Domain
 
 
 class SaleOrderLineBulkFilterFields(models.Model):
@@ -57,3 +58,14 @@ class SaleOrderLineBulkFilterFields(models.Model):
                 LEFT JOIN product_template pt ON pt.id = pp.product_tmpl_id
             )
         """)
+
+    def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
+        # The bulk update wizard passes the lines it was opened on as
+        # 'bulk_scope_line_ids'. Restricting to them keeps the domain widget's
+        # "N record(s)" counter (and its record list) consistent with what
+        # "Apply Filters" will actually select, instead of counting every
+        # sale order line in the database.
+        scope = self.env.context.get('bulk_scope_line_ids')
+        if isinstance(scope, (list, tuple)):
+            domain = Domain(domain) & Domain('id', 'in', [i for i in scope if isinstance(i, int)])
+        return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)

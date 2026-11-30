@@ -51,6 +51,11 @@
     'data': [
         'views/res_partner_views.xml',
     ],
+    'assets': {
+        'web.assets_tests': [
+            'partner_duplicate_warning/static/tests/tours/**/*',
+        ],
+    },
     'author': 'AllyRoot Tech',
     'support': 'dev@allyroottech.com',
     'images': [

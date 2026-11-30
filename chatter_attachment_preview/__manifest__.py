@@ -35,7 +35,7 @@ Office documents (.docx, .pptx, .odt, ...) and legacy/modern spreadsheets
 If that software isn't installed, the module still installs and runs fine — those
 specific formats simply show a download notice until it is added.
 """,
-    "version": "19.0.1.1.1",
+    "version": "19.0.1.1.2",
     "category": "Productivity",
     "author": "AllyRoot Tech",
     "support": "dev@allyroottech.com",
@@ -48,6 +48,12 @@ specific formats simply show a download notice until it is added.
         "web.assets_backend": [
             "chatter_attachment_preview/static/src/attachment_preview/*",
             "chatter_attachment_preview/static/src/attachment_list/*",
+        ],
+        "web.assets_tests": [
+            "chatter_attachment_preview/static/tests/tours/*",
+        ],
+        "web.assets_unit_tests": [
+            "chatter_attachment_preview/static/tests/**/*.test.js",
         ],
     },
     "images": [

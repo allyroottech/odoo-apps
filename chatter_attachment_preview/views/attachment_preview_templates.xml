@@ -246,6 +246,8 @@
             flex-shrink: 0;
         }
         .o_cap_md_header strong { color: #1f2933; }
+        .o_cap_md_back { color: #2563eb; text-decoration: none; margin-right: 12px; }
+        .o_cap_md_back:hover { text-decoration: underline; }
         .o_cap_md_body {
             flex: 1;
             overflow: auto;
@@ -321,7 +323,25 @@
 <div class="o_cap_shell">
 
     <t t-if="preview_type == 'image'">
-        <img class="o_cap_view" t-att-src="image_url" t-att-alt="name"/>
+        <script>
+            // Last-resort fallback: the server only picks the image renderer
+            // for content it recognises as a browser image, but if the
+            // browser still fails to decode it, swap the broken image for
+            // the download notice. Defined before the image (and wired with
+            // an inline onerror) so an early load error is never missed.
+            window.oCapImageFailed = function (img) {
+                if (img.parentNode) {
+                    img.parentNode.removeChild(img);
+                }
+                document.getElementById('o-cap-img-fallback').hidden = false;
+            };
+        </script>
+        <div id="o-cap-img-fallback" class="o_cap_img_fallback o_cap_notice" hidden="">
+            <h2>This image cannot be displayed</h2>
+            <p>Your browser cannot display this image. You can download the file instead.</p>
+            <a t-att-href="download_url">Download file</a>
+        </div>
+        <img id="o-cap-img" class="o_cap_view" t-att-src="image_url" t-att-alt="name" onerror="oCapImageFailed(this)"/>
     </t>
 
     <t t-elif="preview_type == 'video'">
@@ -437,6 +457,9 @@
     <t t-elif="preview_type == 'markdown'">
         <div class="o_cap_md_wrap">
             <div class="o_cap_md_header">
+                <t t-if="back_url">
+                    <a t-att-href="back_url" class="o_cap_md_back">← Back</a>
+                </t>
                 <strong><t t-esc="name"/></strong>
             </div>
             <div id="o-cap-md-body" class="o_cap_md_body"> </div>

@@ -2,9 +2,9 @@
 <templates xml:space="preserve">
     <t t-name="chatter_attachment_preview.AttachmentPreviewDialog">
         <Dialog title="title" size="'xl'" bodyClass="'o-cap-PreviewDialog-body'" contentClass="'o-cap-PreviewDialog'" withBodyPadding="false">
-            <iframe class="o-cap-PreviewDialog-frame" t-att-src="previewUrl"/>
+            <iframe class="o-cap-PreviewDialog-frame" t-ref="iframe" t-att-src="previewUrl" t-on-load="onFrameLoad"/>
             <t t-set-slot="footer">
-                <a class="btn btn-secondary" t-att-href="downloadUrl" download="">
+                <a class="o-cap-PreviewDialog-download btn btn-secondary" t-att-href="downloadUrl" download="">
                     <i class="fa fa-download me-1"/>
                     <span>Download</span>
                 </a>

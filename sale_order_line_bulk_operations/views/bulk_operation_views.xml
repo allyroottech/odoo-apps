@@ -31,7 +31,8 @@
                     <button name="action_undo" string="Undo Operation" type="object" class="btn-primary"
                             invisible="state not in ('completed', 'partially_reverted')"
                             groups="sale_order_line_bulk_operations.group_bulk_operations_manager"
-                            confirm="This attempts to revert this operation on every line whose value has not changed since. Continue?"/>
+                            confirm="This attempts to revert this operation on every line whose value has not changed since. Continue?"
+                            confirm-title="Undo Operation"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,completed"/>
                 </header>
                 <sheet>

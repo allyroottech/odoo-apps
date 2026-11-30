@@ -21,7 +21,7 @@
 
 {
     'name': 'Sale Ready to Invoice Dashboard',
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.0.2',
     'category': 'Sales',
     'summary': 'Dashboard of sales orders that are fully delivered but still not invoiced',
     'description': """
@@ -54,6 +54,11 @@
     'images': [
         'static/description/banner.png',
     ],
+    'assets': {
+        'web.assets_tests': [
+            'sale_ready_to_invoice_dashboard/static/tests/tours/**/*',
+        ],
+    },
     'installable': True,
     'application': True,
     'license': 'LGPL-3',

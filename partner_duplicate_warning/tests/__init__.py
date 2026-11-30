@@ -20,3 +20,4 @@
 ################################################################################
 
 from . import test_duplicate_warning
+from . import test_ui

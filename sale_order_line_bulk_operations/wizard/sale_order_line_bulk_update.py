@@ -337,6 +337,7 @@ class SaleOrderLineBulkUpdateWizard(models.TransientModel):
         self.operation_id = operation.id
         return {
             'type': 'ir.actions.act_window',
+            'name': _('Bulk Operation'),
             'res_model': 'sale.order.line.bulk.operation',
             'res_id': operation.id,
             'view_mode': 'form',
@@ -344,8 +345,15 @@ class SaleOrderLineBulkUpdateWizard(models.TransientModel):
         }
 
     def _reopen_view(self):
+        # Every step re-opens the wizard as a fresh dialog: without a 'name'
+        # the client falls back to "Odoo" as the dialog title.
+        if self.state == 'preview':
+            title = _('Preview Changes')
+        else:
+            title = _('Update Multiple Lines')
         return {
             'type': 'ir.actions.act_window',
+            'name': title,
             'res_model': self._name,
             'res_id': self.id,
             'view_mode': 'form',
