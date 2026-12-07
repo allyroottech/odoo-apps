@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pos_tender_correction_view_list" model="ir.ui.view">
+        <field name="name">pos.tender.correction.list</field>
+        <field name="model">pos.tender.correction</field>
+        <field name="arch" type="xml">
+            <list string="Tender Corrections" create="0" edit="0">
+                <field name="create_date" string="Corrected On"/>
+                <field name="config_id"/>
+                <field name="session_id"/>
+                <field name="order_id"/>
+                <field name="old_payment_method_id"/>
+                <field name="new_payment_method_id"/>
+                <field name="amount" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="cashier_id"/>
+                <field name="corrected_by_id"/>
+                <field name="reason" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="pos_tender_correction_view_form" model="ir.ui.view">
+        <field name="name">pos.tender.correction.form</field>
+        <field name="model">pos.tender.correction</field>
+        <field name="arch" type="xml">
+            <form string="Tender Correction" create="0" edit="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="order_id"/>
+                            <field name="session_id"/>
+                            <field name="config_id"/>
+                            <field name="payment_date"/>
+                            <field name="cashier_id"/>
+                        </group>
+                        <group>
+                            <field name="old_payment_method_id"/>
+                            <field name="new_payment_method_id"/>
+                            <field name="amount"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="corrected_by_id"/>
+                            <field name="create_date" string="Corrected On"/>
+                        </group>
+                    </group>
+                    <field name="reason" placeholder="No reason given"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="pos_tender_correction_view_pivot" model="ir.ui.view">
+        <field name="name">pos.tender.correction.pivot</field>
+        <field name="model">pos.tender.correction</field>
+        <field name="arch" type="xml">
+            <pivot string="Tender Corrections" sample="1">
+                <field name="cashier_id" type="row"/>
+                <field name="old_payment_method_id" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="pos_tender_correction_view_graph" model="ir.ui.view">
+        <field name="name">pos.tender.correction.graph</field>
+        <field name="model">pos.tender.correction</field>
+        <field name="arch" type="xml">
+            <graph string="Tender Corrections" sample="1">
+                <field name="cashier_id"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="pos_tender_correction_view_search" model="ir.ui.view">
+        <field name="name">pos.tender.correction.search</field>
+        <field name="model">pos.tender.correction</field>
+        <field name="arch" type="xml">
+            <search string="Tender Corrections">
+                <field name="order_id"/>
+                <field name="session_id"/>
+                <field name="cashier_id"/>
+                <field name="corrected_by_id"/>
+                <field name="old_payment_method_id"/>
+                <field name="new_payment_method_id"/>
+                <filter name="this_month" string="This Month"
+                        domain="[('create_date', '&gt;=', (context_today() - relativedelta(day=1)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_cashier" string="Cashier" context="{'group_by': 'cashier_id'}"/>
+                    <filter name="group_config" string="Point of Sale" context="{'group_by': 'config_id'}"/>
+                    <filter name="group_old_method" string="Recorded As" context="{'group_by': 'old_payment_method_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'create_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_tender_correction" model="ir.actions.act_window">
+        <field name="name">Tender Corrections</field>
+        <field name="res_model">pos.tender.correction</field>
+        <field name="view_mode">list,pivot,graph,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No payment method corrections yet</p>
+            <p>When a payment is recorded under the wrong method (e.g. a card payment entered as cash),
+                it is detected at session closing and every correction is logged here.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_pos_tender_correction"
+              name="Tender Corrections"
+              parent="point_of_sale.menu_point_rep"
+              action="action_pos_tender_correction"
+              sequence="50"/>
+
+    <record id="action_pos_session_tender_corrections" model="ir.actions.act_window">
+        <field name="name">Tender Corrections</field>
+        <field name="res_model">pos.tender.correction</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('session_id', '=', active_id)]</field>
+        <field name="binding_model_id" ref="point_of_sale.model_pos_session"/>
+        <field name="binding_view_types">form</field>
+    </record>
+</odoo>
