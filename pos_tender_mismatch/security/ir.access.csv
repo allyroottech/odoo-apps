@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_pos_tender_correction_user,pos.tender.correction user,pos.tender.correction,point_of_sale.group_pos_user,r,
+access_pos_tender_correction_manager,pos.tender.correction manager,pos.tender.correction,point_of_sale.group_pos_manager,rd,
+rule_pos_tender_correction_company,POS Tender Correction: multi-company,pos.tender.correction,,crud,"[('company_id', 'in', company_ids)]"

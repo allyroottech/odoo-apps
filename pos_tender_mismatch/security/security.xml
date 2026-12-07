@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_tender_correction" model="res.groups">
+        <field name="name">POS: Correct Payment Methods at Closing</field>
+        <field name="comment">Can switch the payment method of paid POS payments (e.g. cash to card) before the session is closed.</field>
+    </record>
+
+    <!-- POS Administrators can always correct tenders -->
+    <record id="point_of_sale.group_pos_manager" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_tender_correction'))]"/>
+    </record>
+</odoo>

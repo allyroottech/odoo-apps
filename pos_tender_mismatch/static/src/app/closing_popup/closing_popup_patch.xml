@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_tender_mismatch.ClosePosPopup" t-inherit="point_of_sale.ClosePosPopup" t-inherit-mode="extension">
+        <!-- Show the overview difference for manually counted bank methods even without sales,
+             so a method whose only sale was mis-keyed can still be counted. -->
+        <xpath expr="//t[@t-set='_showDiff']" position="attributes">
+            <attribute name="t-value">pm.type === 'bank' and (pm.number !== 0 or pm.tm_require_count)</attribute>
+        </xpath>
+
+        <xpath expr="//div[hasclass('payment-methods-overview')]" position="after">
+            <div t-if="this.tmShowPanel" class="tm-panel alert alert-warning mt-2 mb-0">
+                <div class="fw-bold mb-1">
+                    <i class="oi me-1" data-icon="swap_horiz" aria-hidden="true"/> Possible payment recorded under the wrong method
+                </div>
+                <div t-foreach="this.state.tm.mismatches" t-as="m" t-key="m_index" class="small mb-2">
+                    <b t-out="m.from_method_name"/> is off by <t t-out="this.pos.formatCurrency(-m.amount)"/>
+                    and <b t-out="m.to_method_name"/> by <t t-out="this.pos.formatCurrency(m.amount)"/>.
+                    These are likely payments recorded as <t t-out="m.from_method_name"/>
+                    that were actually paid by <t t-out="m.to_method_name"/>.
+                </div>
+                <div t-foreach="this.state.tm.suggestions" t-as="s" t-key="s_index"
+                     class="tm-suggestion d-flex justify-content-between align-items-center border-top py-2 gap-2">
+                    <div class="flex-grow-1">
+                        <div t-foreach="s.payments" t-as="p" t-key="p.id" class="small">
+                            <b t-out="p.order_name"/>
+                            · <t t-out="this.pos.formatCurrency(p.amount)"/>
+                            · <t t-out="this.tmFormatTime(p.payment_date)"/>
+                            <t t-if="p.cashier"> · <t t-out="p.cashier"/></t>
+                            <div t-if="!p.fixable" class="text-muted fst-italic" t-out="p.reason"/>
+                        </div>
+                        <div class="small text-muted">
+                            <t t-out="s.from_method_name"/> <i class="oi mx-1" data-icon="arrow_forward" aria-hidden="true"/> <t t-out="s.to_method_name"/>
+                        </div>
+                    </div>
+                    <button t-if="this.state.tm.canFix and s.fixable" class="tm-fix btn btn-sm btn-primary"
+                            t-on-click="() => this.tmApplyFix(s)">Fix</button>
+                    <span t-elif="!this.state.tm.canFix" class="small text-muted text-nowrap">Manager needed</span>
+                    <span t-else="" class="small text-muted text-nowrap">Fix manually</span>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-2 align-items-center">
+                    <button class="btn btn-sm btn-secondary" t-on-click="() => this.tmRecheck()">Check again</button>
+                    <span class="small text-muted">Or click "Close Register" again to close with the difference.</span>
+                </div>
+            </div>
+        </xpath>
+    </t>
+</templates>
