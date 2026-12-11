@@ -74,5 +74,7 @@ really used between two stock counts, per ingredient and per kitchen.
     'application': False,
     'auto_install': False,
     'license': 'LGPL-3',
+    'price': 50.0,
+    'currency': 'USD',
     'images': ['static/description/banner.gif'],
 }
