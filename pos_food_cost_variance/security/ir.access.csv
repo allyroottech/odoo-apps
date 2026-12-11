@@ -1,0 +1,22 @@
+id,name,model_id,group_id/id,operation,domain
+access_pos_food_kitchen_user,pos.food.kitchen user,pos.food.kitchen,pos_food_cost_variance.group_food_cost_user,r,
+access_pos_food_kitchen_manager,pos.food.kitchen manager,pos.food.kitchen,pos_food_cost_variance.group_food_cost_manager,crud,
+access_pos_food_count_user,pos.food.count user,pos.food.count,pos_food_cost_variance.group_food_cost_user,cru,
+access_pos_food_count_manager,pos.food.count manager,pos.food.count,pos_food_cost_variance.group_food_cost_manager,crud,
+access_pos_food_count_line_user,pos.food.count.line user,pos.food.count.line,pos_food_cost_variance.group_food_cost_user,crud,
+access_pos_food_interval_user,pos.food.interval user,pos.food.interval,pos_food_cost_variance.group_food_cost_user,r,
+access_pos_food_interval_manager,pos.food.interval manager,pos.food.interval,pos_food_cost_variance.group_food_cost_manager,ru,
+access_pos_food_interval_usage_user,pos.food.interval.usage user,pos.food.interval.usage,pos_food_cost_variance.group_food_cost_user,r,
+access_pos_food_explanation_user,pos.food.explanation user,pos.food.explanation,pos_food_cost_variance.group_food_cost_user,r,
+access_pos_food_explanation_manager,pos.food.explanation manager,pos.food.explanation,pos_food_cost_variance.group_food_cost_manager,ru,
+access_pos_food_explanation_line_user,pos.food.explanation.line user,pos.food.explanation.line,pos_food_cost_variance.group_food_cost_user,r,
+access_pos_food_explanation_line_manager,pos.food.explanation.line manager,pos.food.explanation.line,pos_food_cost_variance.group_food_cost_manager,ru,
+access_pos_food_waste_user,pos.food.waste user,pos.food.waste,pos_food_cost_variance.group_food_cost_user,r,
+access_pos_food_waste_manager,pos.food.waste manager,pos.food.waste,pos_food_cost_variance.group_food_cost_manager,ru,
+rule_pos_food_kitchen_company,pos.food.kitchen: multi-company,pos.food.kitchen,,crud,"[('company_id', 'in', company_ids)]"
+rule_pos_food_count_company,pos.food.count: multi-company,pos.food.count,,crud,"[('company_id', 'in', company_ids)]"
+rule_pos_food_count_line_company,pos.food.count.line: multi-company,pos.food.count.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_pos_food_interval_company,pos.food.interval: multi-company,pos.food.interval,,crud,"[('company_id', 'in', company_ids)]"
+rule_pos_food_explanation_company,pos.food.explanation: multi-company,pos.food.explanation,,crud,"[('company_id', 'in', company_ids)]"
+rule_pos_food_explanation_line_company,pos.food.explanation.line: multi-company,pos.food.explanation.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_pos_food_waste_company,pos.food.waste: multi-company,pos.food.waste,,crud,"[('company_id', 'in', company_ids)]"

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_food_cost_variance.FoodWastePopup">
+        <Dialog title.translate="Log Waste" size="'md'">
+            <div class="food-waste-popup d-flex flex-column gap-2">
+                <div t-if="this.state.loading" class="text-muted">Loading…</div>
+                <t t-else="">
+                    <input type="text" class="form-control food-waste-search" placeholder="Search a dish or an ingredient"
+                           t-model.proxy="this.state.search"/>
+                    <div class="list-group food-waste-products overflow-auto" style="max-height: 14rem;">
+                        <button t-foreach="this.filteredProducts" t-as="product" t-key="product.id"
+                                class="list-group-item list-group-item-action d-flex justify-content-between"
+                                t-att-class="{ 'active': product.id === this.state.productId }"
+                                t-att-data-product-id="product.id"
+                                t-on-click="() => this.selectProduct(product)">
+                            <span t-out="product.name"/>
+                            <span class="small" t-if="product.is_kit">dish</span>
+                        </button>
+                        <div t-if="!this.filteredProducts.length" class="text-muted small p-2">No product found.</div>
+                    </div>
+                    <div t-if="this.selectedProduct" class="d-flex align-items-center gap-2">
+                        <label class="fw-bold" for="food_waste_qty">Quantity</label>
+                        <input id="food_waste_qty" type="text" inputmode="decimal" class="form-control w-auto food-waste-qty"
+                               t-model.proxy="this.state.quantity"/>
+                        <span class="text-muted" t-out="this.selectedProduct.uom"/>
+                    </div>
+                    <div t-if="this.state.reasons.length" class="d-flex flex-wrap gap-1">
+                        <button t-foreach="this.state.reasons" t-as="reason" t-key="reason.id"
+                                class="btn btn-sm food-waste-reason"
+                                t-att-class="this.state.reasonIds.includes(reason.id) ? 'btn-primary' : 'btn-secondary'"
+                                t-on-click="() => this.toggleReason(reason.id)" t-out="reason.name"/>
+                    </div>
+                    <input type="text" class="form-control food-waste-note" placeholder="Note (optional)" t-model.proxy="this.state.note"/>
+                </t>
+                <div t-if="this.state.error" class="alert alert-danger mb-0 food-waste-error" t-out="this.state.error"/>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary food-waste-confirm" t-att-disabled="!this.canConfirm" t-on-click="() => this.confirm()">Log Waste</button>
+                <button class="btn btn-secondary" t-on-click="() => this.props.close()">Discard</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

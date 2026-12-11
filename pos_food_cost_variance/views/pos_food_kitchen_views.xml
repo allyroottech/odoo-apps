@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_food_kitchen_list" model="ir.ui.view">
+        <field name="name">pos.food.kitchen.list</field>
+        <field name="model">pos.food.kitchen</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="location_id"/>
+                <field name="pos_config_ids" widget="many2many_tags"/>
+                <field name="responsible_id" widget="many2one_avatar_user"/>
+                <field name="critical_count" string="Critical Intervals"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pos_food_kitchen_form" model="ir.ui.view">
+        <field name="name">pos.food.kitchen.form</field>
+        <field name="model">pos.food.kitchen</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_run_explainer" type="object" string="Run Variance Explainer"
+                            class="btn-primary" groups="pos_food_cost_variance.group_food_cost_manager"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_counts" type="object" class="oe_stat_button" icon="format_list_numbered">
+                            <field name="count_count" widget="statinfo" string="Counts"/>
+                        </button>
+                        <button name="action_view_intervals" type="object" class="oe_stat_button" icon="warning">
+                            <field name="critical_count" widget="statinfo" string="Critical"/>
+                        </button>
+                        <button name="action_view_explanations" type="object" class="oe_stat_button" icon="science">
+                            <field name="explanation_count" widget="statinfo" string="Explanations"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Main Kitchen"/></h1>
+                    </div>
+                    <group>
+                        <group string="Stock">
+                            <field name="active" invisible="1"/>
+                            <field name="location_id"/>
+                            <field name="pos_config_ids" widget="many2many_tags"/>
+                            <field name="responsible_id" widget="many2one_avatar_user"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Variance Thresholds">
+                            <field name="warning_threshold"/>
+                            <field name="critical_threshold"/>
+                        </group>
+                        <group string="Spot Counts at Closing">
+                            <field name="spot_count_size"/>
+                            <field name="spot_count_required" invisible="not spot_count_size"/>
+                        </group>
+                        <group string="Waste from the POS">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="waste_max_value"/>
+                        </group>
+                        <group string="Variance Explainer">
+                            <field name="explainer_window_days"/>
+                            <field name="confidence_level"/>
+                            <field name="reliable_precision"/>
+                            <field name="min_degrees_of_freedom"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pos_food_kitchen" model="ir.actions.act_window">
+        <field name="name">Kitchens</field>
+        <field name="res_model">pos.food.kitchen</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a kitchen</p>
+            <p>A kitchen is the stock location your points of sale take ingredients from.
+               Its ingredients are counted and compared with the recipes of what was sold.</p>
+        </field>
+    </record>
+</odoo>

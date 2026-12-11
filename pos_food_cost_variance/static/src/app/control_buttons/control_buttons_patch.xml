@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_food_cost_variance.ControlButtons" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('control-buttons-modal')]" position="inside">
+            <t t-if="this.pos.config.food_waste_enabled" t-call="point_of_sale.controlButton"
+               icon="'restaurant'"
+               btnText.translate="Log Waste"
+               btnClasses="'food-waste-button btn-secondary '"
+               onClick="() => this.clickFoodWaste()"/>
+        </xpath>
+    </t>
+</templates>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_food_cost_variance.ClosePosPopup" t-inherit="point_of_sale.ClosePosPopup" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('payment-methods-overview')]" position="after">
+            <div t-if="this.state.food.enabled and (this.state.food.loading or this.state.food.error or this.foodHasItems)"
+                 class="food-spot-count border rounded p-2 mt-3">
+                <div class="fw-bold">
+                    Kitchen spot count
+                    <span t-if="this.state.food.required" class="badge text-bg-warning ms-1">Required</span>
+                </div>
+                <div class="text-muted small mb-2">Count these ingredients in the kitchen and enter what you find.</div>
+                <div t-if="this.state.food.loading" class="text-muted small">Loading…</div>
+                <div t-elif="this.state.food.error" class="text-danger small food-spot-error" t-out="this.state.food.error"/>
+                <div t-elif="this.state.food.skipped" class="text-muted small food-spot-skipped">Spot count skipped.</div>
+                <div t-elif="this.state.food.submitted" class="text-muted small food-spot-done">Spot count saved.</div>
+                <t t-else="">
+                    <div t-foreach="this.state.food.items" t-as="item" t-key="item.product_id"
+                         class="d-flex align-items-center gap-2 mb-1 food-spot-item">
+                        <span class="flex-grow-1" t-out="item.name"/>
+                        <input type="text" inputmode="decimal" class="form-control w-auto food-spot-input"
+                               t-att-data-product-id="item.product_id"
+                               t-att-class="{ 'is-invalid': this.state.food.counts[item.product_id] and !this.foodIsValidCount(this.state.food.counts[item.product_id]) }"
+                               t-model.proxy="this.state.food.counts[item.product_id]"/>
+                        <span class="text-muted" t-out="item.uom"/>
+                    </div>
+                    <button t-if="this.state.food.canSkip" class="btn btn-link p-0 small food-spot-skip"
+                            t-on-click="() => this.foodSkip()">Skip spot count</button>
+                </t>
+            </div>
+        </xpath>
+    </t>
+</templates>

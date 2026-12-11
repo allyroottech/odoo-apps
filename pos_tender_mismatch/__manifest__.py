@@ -45,7 +45,7 @@ This module:
     'author': 'AllyRoot Tech',
     'support': 'dev@allyroottech.com',
     'images': [
-        'static/description/banner.png',
+        'static/description/banner.gif',
     ],
     'depends': ['point_of_sale'],
     'data': [

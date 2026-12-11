@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_food_count_list" model="ir.ui.view">
+        <field name="name">pos.food.count.list</field>
+        <field name="model">pos.food.count</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancel'" decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="kitchen_id"/>
+                <field name="date"/>
+                <field name="origin"/>
+                <field name="session_id" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pos_food_count_form" model="ir.ui.view">
+        <field name="name">pos.food.count.form</field>
+        <field name="model">pos.food.count</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_load_products" type="object" string="Load Ingredients"
+                            invisible="state != 'draft'"/>
+                    <button name="action_validate" type="object" string="Apply Count" class="btn-primary"
+                            invisible="state != 'draft'" groups="pos_food_cost_variance.group_food_cost_manager"
+                            confirm="The counted quantities will be applied to the stock of the kitchen. Continue?"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'draft'"/>
+                    <button name="action_draft" type="object" string="Reset to Draft" invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_intervals" type="object" class="oe_stat_button" icon="bar_chart"
+                                invisible="state != 'done'">
+                            <field name="interval_count" widget="statinfo" string="Intervals"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="kitchen_id" readonly="state != 'draft'"/>
+                            <field name="user_id" readonly="state != 'draft'"/>
+                            <field name="counted_by_name" invisible="not counted_by_name"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="origin"/>
+                            <field name="session_id" invisible="not session_id"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Ingredients" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="counted" widget="boolean_toggle"/>
+                                    <field name="counted_qty"/>
+                                    <field name="uom_id" groups="uom.group_uom"/>
+                                    <!-- Blind count: Odoo's figures only appear once applied. -->
+                                    <field name="system_qty" column_invisible="parent.state != 'done'"/>
+                                    <field name="pending_qty" column_invisible="parent.state != 'done'"/>
+                                    <field name="expected_qty" column_invisible="parent.state != 'done'"/>
+                                    <field name="difference_qty" column_invisible="parent.state != 'done'"/>
+                                    <field name="difference_value" column_invisible="parent.state != 'done'" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Remarks about this count..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pos_food_count_search" model="ir.ui.view">
+        <field name="name">pos.food.count.search</field>
+        <field name="model">pos.food.count</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="kitchen_id"/>
+                <field name="line_ids" string="Ingredient" filter_domain="[('line_ids.product_id', 'ilike', self)]"/>
+                <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_done" string="Applied" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="filter_pos" string="POS Spot Counts" domain="[('origin', '=', 'pos_closing')]"/>
+                <group>
+                    <filter name="group_kitchen" string="Kitchen" context="{'group_by': 'kitchen_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_food_count" model="ir.actions.act_window">
+        <field name="name">Counts</field>
+        <field name="res_model">pos.food.count</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Count your kitchen</p>
+            <p>Each count closes a variance interval per ingredient. Count often (daily for
+               expensive ingredients): the Variance Explainer needs consecutive counts.</p>
+        </field>
+    </record>
+</odoo>
