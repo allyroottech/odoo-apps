@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pos_food_kitchen_user,pos.food.kitchen user,model_pos_food_kitchen,group_food_cost_user,1,0,0,0
+access_pos_food_kitchen_manager,pos.food.kitchen manager,model_pos_food_kitchen,group_food_cost_manager,1,1,1,1
+access_pos_food_count_user,pos.food.count user,model_pos_food_count,group_food_cost_user,1,1,1,0
+access_pos_food_count_manager,pos.food.count manager,model_pos_food_count,group_food_cost_manager,1,1,1,1
+access_pos_food_count_line_user,pos.food.count.line user,model_pos_food_count_line,group_food_cost_user,1,1,1,1
+access_pos_food_interval_user,pos.food.interval user,model_pos_food_interval,group_food_cost_user,1,0,0,0
+access_pos_food_interval_manager,pos.food.interval manager,model_pos_food_interval,group_food_cost_manager,1,1,0,0
+access_pos_food_interval_usage_user,pos.food.interval.usage user,model_pos_food_interval_usage,group_food_cost_user,1,0,0,0
+access_pos_food_explanation_user,pos.food.explanation user,model_pos_food_explanation,group_food_cost_user,1,0,0,0
+access_pos_food_explanation_manager,pos.food.explanation manager,model_pos_food_explanation,group_food_cost_manager,1,1,0,0
+access_pos_food_explanation_line_user,pos.food.explanation.line user,model_pos_food_explanation_line,group_food_cost_user,1,0,0,0
+access_pos_food_explanation_line_manager,pos.food.explanation.line manager,model_pos_food_explanation_line,group_food_cost_manager,1,1,0,0
+access_pos_food_waste_user,pos.food.waste user,model_pos_food_waste,group_food_cost_user,1,0,0,0
+access_pos_food_waste_manager,pos.food.waste manager,model_pos_food_waste,group_food_cost_manager,1,1,0,0

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_groups_privilege_food_cost" model="res.groups.privilege">
+        <field name="name">Food Cost Variance</field>
+        <field name="sequence">22</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+
+    <!-- Cashiers get no group on purpose: they must not see expected quantities
+         (blind counts). The POS talks to dedicated, checked server methods. -->
+    <record id="group_food_cost_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="res_groups_privilege_food_cost"/>
+        <field name="comment">Sees variance reports and prepares counts.</field>
+    </record>
+    <record id="group_food_cost_manager" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="res_groups_privilege_food_cost"/>
+        <field name="implied_ids" eval="[(4, ref('group_food_cost_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Configures kitchens, runs the Variance Explainer. Applying a count to stock also requires Inventory / User; applying a recipe correction also requires Manufacturing / Administrator.</field>
+    </record>
+    <!-- No implication from Point of Sale groups on purpose: applying counts
+         changes stock and recipe corrections change bills of materials, so
+         these rights are granted explicitly, never through POS rights. -->
+
+    <data noupdate="1">
+        <record id="rule_pos_food_kitchen_company" model="ir.rule">
+            <field name="name">Food cost kitchen: multi-company</field>
+            <field name="model_id" ref="model_pos_food_kitchen"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_pos_food_count_company" model="ir.rule">
+            <field name="name">Food cost count: multi-company</field>
+            <field name="model_id" ref="model_pos_food_count"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_pos_food_count_line_company" model="ir.rule">
+            <field name="name">Food cost count line: multi-company</field>
+            <field name="model_id" ref="model_pos_food_count_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_pos_food_interval_company" model="ir.rule">
+            <field name="name">Food cost interval: multi-company</field>
+            <field name="model_id" ref="model_pos_food_interval"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_pos_food_explanation_company" model="ir.rule">
+            <field name="name">Food cost explanation: multi-company</field>
+            <field name="model_id" ref="model_pos_food_explanation"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_pos_food_explanation_line_company" model="ir.rule">
+            <field name="name">Food cost explanation line: multi-company</field>
+            <field name="model_id" ref="model_pos_food_explanation_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_pos_food_waste_company" model="ir.rule">
+            <field name="name">Food cost waste: multi-company</field>
+            <field name="model_id" ref="model_pos_food_waste"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>
