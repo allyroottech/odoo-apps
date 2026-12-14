@@ -20,11 +20,13 @@
 ################################################################################
 
 {
-    'name': 'Delivery Extras Control',
+    'name': 'Delivery Extras Control: Stop Extra Sale Order Lines',
     'version': '19.0.1.0.0',
     'category': 'Sales/Sales',
-    'summary': 'Stop deliveries from silently adding products to the sales order; '
-               'review them and add them with one click',
+    'summary': 'Delivery extra product control: an extra product or unplanned product on a '
+               'picking is held for review instead of being added to the sales order. Stop '
+               'delivery adding sale order lines, with a warning, a to-do for the salesperson and'
+               ' an Add to Sales Order button. Delivery control per company.',
     'description': """
         When a product that is not on the sales order is added to its
         delivery (or returned on it) and the delivery is validated, Odoo

@@ -20,10 +20,13 @@
 ################################################################################
 
 {
-    'name': 'Sale Order Line Bulk Operations',
+    'name': 'Sale Order Line Bulk Operations: Mass Update',
     'version': '19.0.1.0.3',
     'category': 'Sales',
-    'summary': 'Filter, preview, bulk-update and safely undo changes across Sale Order Lines',
+    'summary': 'Bulk update sale order lines across many quotations. Mass update sale order '
+               'lines: bulk edit order lines, mass edit price, bulk discount, bulk price update, '
+               'quantity and description in one go. Preview every change, keep a history and '
+               'undo, from a Sale Order Lines list of all orders.',
     'description': """
 Sale Order Line Bulk Operations
 ================================

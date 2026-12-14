@@ -20,10 +20,13 @@
 ################################################################################
 
 {
-    'name': 'Partner Duplicate Warning',
+    'name': 'Partner Duplicate Warning: Same Email & Phone',
     'version': '19.0.1.0.1',
     'category': 'Contacts',
-    'summary': 'Warn about contacts sharing the same email or phone number',
+    'summary': 'Duplicate contact warning on the contact form when the same email or phone '
+               'already exists: duplicate partner, duplicate customer, duplicate email and '
+               'duplicate phone check while typing, an email typo alert (gmial.com) and a '
+               'Potential Duplicates filter. Never blocks saving.',
     'description': """
         Flags a Contact as a potential duplicate when another contact already
         has the same email or phone number.

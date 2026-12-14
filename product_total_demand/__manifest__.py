@@ -20,11 +20,14 @@
 ################################################################################
 
 {
-    'name': 'Total Product Demand',
+    'name': 'Total Product Demand: Kit & BoM Component Sales',
     'version': '19.0.1.0.0',
     'category': 'Sales/Sales',
-    'summary': 'See how much of a product was really sold: on its own plus inside '
-               'kits and bills of materials',
+    'summary': 'Component demand and product demand report: the total sold quantity of each '
+               'product, sold directly or as a kit component inside kits and multi level BoM '
+               '(bill of materials). A product sales report that adds kit sales and BoM sales for'
+               ' any period, with BoM demand per line, a where used view of the sold kits and the'
+               ' sales orders behind each line.',
     'description': """
         A component sold inside kits or manufactured products never shows up
         in its own sales figures, so planners see only part of its real

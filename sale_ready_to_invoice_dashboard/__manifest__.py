@@ -20,10 +20,13 @@
 ################################################################################
 
 {
-    'name': 'Sale Ready to Invoice Dashboard',
+    'name': 'Ready to Invoice Dashboard: Delivered Not Invoiced',
     'version': '19.0.1.0.2',
     'category': 'Sales',
-    'summary': 'Dashboard of sales orders that are fully delivered but still not invoiced',
+    'summary': 'Invoice dashboard of sales orders to invoice: delivered orders not invoiced yet, '
+               'oldest first, with the days since delivery. Uninvoiced sales orders per '
+               'salesperson, a Delivered, Not Invoiced filter on Sales Orders and the real last '
+               'delivery date, so no pending invoice is forgotten.',
     'description': """
         Tracks Sales Orders that are fully delivered but still have an
         outstanding amount to invoice, so they don't get forgotten and

@@ -1,5 +1,14 @@
-Customer Reply Cover
-====================
+Customer Reply Cover: Salesperson Out of Office
+===============================================
+
+.. store-summary
+
+When the salesperson is out of office, on vacation or on time off, a customer reply on a quotation or sales order goes to a colleague as an activity. Customer reply notification with a Customer Replied banner, Customer Replied and Salesperson Away filters, and a note on the order of an absent salesperson when nobody covers. Email and portal replies.
+
+Odoo App Store: https://apps.odoo.com/apps/modules/19.0/sale_absent_reply_watch
+
+.. store-summary-end
+
 
 A customer replies on a quotation while the salesperson is on holiday. The
 message goes to the salesperson only. Unless a colleague happens to open that

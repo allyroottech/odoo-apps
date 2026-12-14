@@ -1,5 +1,14 @@
-Chatter Attachment Preview
-============================
+Chatter Attachment Preview: PDF, Excel, Word, ZIP
+=================================================
+
+.. store-summary
+
+Preview PDF, Excel, Word and ZIP files in the chatter without downloading. Attachment preview with xlsx preview and CSV, docx preview, PowerPoint, ZIP and TAR archives, markdown preview, code, images, video and audio. File preview and document preview open over the record; Office files need LibreOffice on the server.
+
+Odoo App Store: https://apps.odoo.com/apps/modules/19.0/chatter_attachment_preview
+
+.. store-summary-end
+
 
 Downloading a file just to glance at it and then dragging it back out of
 your downloads folder is a small annoyance that happens dozens of times a
