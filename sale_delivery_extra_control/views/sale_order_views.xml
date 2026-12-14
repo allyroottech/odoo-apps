@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_delivery_extra" model="ir.ui.view">
+        <field name="name">sale.order.form.delivery.extra</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/header" position="after">
+                <field name="sale_extra_pending" invisible="1"/>
+                <div class="alert alert-warning mb-0" role="alert" name="delivery_extra_alert"
+                     invisible="not sale_extra_pending">
+                    A delivery of this order contains products that are not on the
+                    order. Open the delivery to review them.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sales_order_filter_delivery_extra" model="ir.ui.view">
+        <field name="name">sale.order.search.delivery.extra</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <filter name="my_sale_orders_filter" position="after">
+                <filter name="sale_extra_pending" string="Delivered Extras to Review"
+                        domain="[('sale_extra_pending', '=', True)]"/>
+            </filter>
+        </field>
+    </record>
+</odoo>

@@ -51,9 +51,7 @@
     ],
     'author': 'AllyRoot Tech',
     'support': 'dev@allyroottech.com',
-    'images': [
-        'static/description/banner.png',
-    ],
+    'images': ['static/description/banner.gif'],
     'assets': {
         'web.assets_tests': [
             'sale_ready_to_invoice_dashboard/static/tests/tours/**/*',

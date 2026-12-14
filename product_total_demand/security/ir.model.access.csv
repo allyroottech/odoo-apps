@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_product_demand_analysis_sale,product.demand.analysis sale,model_product_demand_analysis,sales_team.group_sale_salesman,1,1,1,1
+access_product_demand_analysis_mrp,product.demand.analysis mrp,model_product_demand_analysis,mrp.group_mrp_user,1,1,1,1
+access_product_demand_analysis_line_sale,product.demand.analysis.line sale,model_product_demand_analysis_line,sales_team.group_sale_salesman,1,1,1,1
+access_product_demand_analysis_line_mrp,product.demand.analysis.line mrp,model_product_demand_analysis_line,mrp.group_mrp_user,1,1,1,1

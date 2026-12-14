@@ -56,9 +56,7 @@ specific formats simply show a download notice until it is added.
             "chatter_attachment_preview/static/tests/**/*.test.js",
         ],
     },
-    "images": [
-        "static/description/banner.png",
-    ],
+    "images": ["static/description/banner.gif"],
     "installable": True,
     "application": False,
 }
