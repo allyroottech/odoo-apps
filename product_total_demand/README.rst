@@ -1,5 +1,14 @@
-Total Product Demand
-====================
+Total Product Demand: Kit & BoM Component Sales
+===============================================
+
+.. store-summary
+
+Component demand and product demand report: the total sold quantity of each product, sold directly or as a kit component inside kits and multi level BoM (bill of materials). A product sales report that adds kit sales and BoM sales for any period, with BoM demand per line, a where used view of the sold kits and the sales orders behind each line.
+
+Odoo App Store: https://apps.odoo.com/apps/modules/20.0/product_total_demand
+
+.. store-summary-end
+
 
 A part that is sold inside kits or manufactured products never shows up in
 its own sales figures. Purchasing and planning look at a screw that "sold 10"

@@ -1,5 +1,14 @@
-Printed Delivery Merge
-======================
+Printed Delivery Merge & Reprint Alert
+======================================
+
+.. store-summary
+
+Merge delivery lines into the printed picking: a new line on a confirmed sale order is added to the existing delivery order instead of a second delivery. Reprint delivery alert with a Changed After Printing banner, a note of the added lines and a reprint picking filter. On or off per company.
+
+Odoo App Store: https://apps.odoo.com/apps/modules/20.0/stock_printed_picking_merge
+
+.. store-summary-end
+
 
 Odoo never adds new moves to a transfer that was already printed. If a line
 is added to a confirmed sales order, or a quantity is raised, after the

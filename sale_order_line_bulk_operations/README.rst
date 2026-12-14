@@ -1,5 +1,14 @@
-Sale Order Line Bulk Operations
-=================================
+Sale Order Line Bulk Operations: Mass Update
+============================================
+
+.. store-summary
+
+Bulk update sale order lines across many quotations. Mass update sale order lines: bulk edit order lines, mass edit price, bulk discount, bulk price update, quantity and description in one go. Preview every change, keep a history and undo, from a Sale Order Lines list of all orders.
+
+Odoo App Store: https://apps.odoo.com/apps/modules/20.0/sale_order_line_bulk_operations
+
+.. store-summary-end
+
 
 Once a company has hundreds of open quotations, a routine change like
 raising the price of one product by five percent, or clearing a discount

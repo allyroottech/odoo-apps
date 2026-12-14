@@ -20,8 +20,12 @@
 ################################################################################
 
 {
-    "name": "Chatter Attachment Preview",
-    "summary": "Preview chatter attachments instantly without downloading.",
+    "name": "Chatter Attachment Preview: PDF, Excel, Word, ZIP",
+    "summary": "Preview PDF, Excel, Word and ZIP files in the chatter without downloading. "
+               "Attachment preview with xlsx preview and CSV, docx preview, PowerPoint, ZIP and "
+               "TAR archives, markdown preview, code, images, video and audio. File preview and "
+               "document preview open over the record; Office files need LibreOffice on the "
+               "server.",
     "description": """
 Chatter Attachment Preview
 ===========================

@@ -1,5 +1,14 @@
-Sale Ready to Invoice Dashboard
-=================================
+Ready to Invoice Dashboard: Delivered Not Invoiced
+==================================================
+
+.. store-summary
+
+Invoice dashboard of sales orders to invoice: delivered orders not invoiced yet, oldest first, with the days since delivery. Uninvoiced sales orders per salesperson, a Delivered, Not Invoiced filter on Sales Orders and the real last delivery date, so no pending invoice is forgotten.
+
+Odoo App Store: https://apps.odoo.com/apps/modules/20.0/sale_ready_to_invoice_dashboard
+
+.. store-summary-end
+
 
 A delivered order that never gets invoiced is revenue you already earned
 and just forgot to collect. It usually isn't anyone's fault on purpose, the
