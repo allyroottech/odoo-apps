@@ -20,11 +20,13 @@
 ################################################################################
 
 {
-    'name': 'Printed Delivery Merge',
+    'name': 'Printed Delivery Merge & Reprint Alert',
     'version': '18.0.1.0.0',
     'category': 'Inventory/Inventory',
-    'summary': 'New order lines join the open delivery even after it was printed, '
-               'and the delivery is flagged for reprint',
+    'summary': 'Merge delivery lines into the printed picking: a new line on a confirmed sale '
+               'order is added to the existing delivery order instead of a second delivery. '
+               'Reprint delivery alert with a Changed After Printing banner, a note of the added '
+               'lines and a reprint picking filter. On or off per company.',
     'description': """
         Odoo never adds new stock moves to a transfer that was already
         printed. A line added to a confirmed sales order (or a quantity

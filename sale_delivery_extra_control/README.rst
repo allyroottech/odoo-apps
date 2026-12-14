@@ -1,5 +1,14 @@
-Delivery Extras Control
-=======================
+Delivery Extras Control: Stop Extra Sale Order Lines
+====================================================
+
+.. store-summary
+
+Delivery extra product control: an extra product or unplanned product on a picking is held for review instead of being added to the sales order. Stop delivery adding sale order lines, with a warning, a to-do for the salesperson and an Add to Sales Order button. Delivery control per company.
+
+Odoo App Store: https://apps.odoo.com/apps/modules/18.0/sale_delivery_extra_control
+
+.. store-summary-end
+
 
 When somebody in the warehouse adds a product to a delivery that is not on
 the sales order (a forgotten accessory, a replacement part, a wrong scan) and

@@ -1,5 +1,14 @@
-Partner Duplicate Warning
-==========================
+Partner Duplicate Warning: Same Email & Phone
+=============================================
+
+.. store-summary
+
+Duplicate contact warning on the contact form when the same email or phone already exists: duplicate partner, duplicate customer, duplicate email and duplicate phone check while typing, an email typo alert (gmial.com) and a Potential Duplicates filter. Never blocks saving.
+
+Odoo App Store: https://apps.odoo.com/apps/modules/18.0/partner_duplicate_warning
+
+.. store-summary-end
+
 
 Contact lists get messy over time. The same customer gets entered twice
 because a salesperson didn't check first, a portal signup creates a second

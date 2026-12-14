@@ -20,11 +20,14 @@
 ################################################################################
 
 {
-    'name': 'Customer Reply Cover',
+    'name': 'Customer Reply Cover: Salesperson Out of Office',
     'version': '18.0.1.0.0',
     'category': 'Sales/Sales',
-    'summary': 'Customer replies on quotations and orders never get lost while '
-               'the salesperson is away',
+    'summary': 'When the salesperson is out of office, on vacation or on time off, a customer '
+               'reply on a quotation or sales order goes to a colleague as an activity. Customer '
+               'reply notification with a Customer Replied banner, Customer Replied and '
+               'Salesperson Away filters, and a note on the order of an absent salesperson when '
+               'nobody covers. Email and portal replies.',
     'description': """
         When a customer replies on a quotation or sales order while the
         salesperson is on holiday, the message only reaches the salesperson.
