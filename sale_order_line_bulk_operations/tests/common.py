@@ -46,7 +46,7 @@ class BulkOperationsCommon(common.TransactionCase):
             'name': 'Bulk Ops Salesman',
             'login': 'bulk_ops_salesman',
             'email': 'bulk_ops_salesman@example.com',
-            'group_ids': [(6, 0, [cls.salesman_group.id, cls.bulk_user_group.id])],
+            'groups_id': [(6, 0, [cls.salesman_group.id, cls.bulk_user_group.id])],
             'company_id': cls.company_a.id,
             'company_ids': [(6, 0, [cls.company_a.id, cls.company_b.id])],
         })
@@ -54,7 +54,7 @@ class BulkOperationsCommon(common.TransactionCase):
             'name': 'Bulk Ops Manager',
             'login': 'bulk_ops_manager',
             'email': 'bulk_ops_manager@example.com',
-            'group_ids': [(6, 0, [cls.sale_manager_group.id, cls.bulk_manager_group.id])],
+            'groups_id': [(6, 0, [cls.sale_manager_group.id, cls.bulk_manager_group.id])],
             'company_id': cls.company_a.id,
             'company_ids': [(6, 0, [cls.company_a.id, cls.company_b.id])],
         })
@@ -62,7 +62,7 @@ class BulkOperationsCommon(common.TransactionCase):
             'name': 'Bulk Ops Outsider',
             'login': 'bulk_ops_outsider',
             'email': 'bulk_ops_outsider@example.com',
-            'group_ids': [(6, 0, [cls.salesman_group.id])],
+            'groups_id': [(6, 0, [cls.salesman_group.id])],
             'company_id': cls.company_a.id,
             'company_ids': [(6, 0, [cls.company_a.id])],
         })

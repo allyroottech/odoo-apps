@@ -4,7 +4,7 @@
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="base.view_partner_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//div[@name='warning_tax']" position="after">
+            <xpath expr="//div[@name='warning_company']" position="after">
                 <div class="alert alert-warning oe_edit_only" role="alert" name="warning_duplicate_contact"
                      invisible="not same_email_partner_id and not same_phone_partner_id">
                     Potential duplicate contact:

@@ -4,13 +4,13 @@ registry.category("web_tour.tours").add("chatter_attachment_preview_tour", {
     steps: () => [
         {
             content: "Wait for the attachment in the chatter",
-            trigger: ".o-mail-Chatter .o-mail-AttachmentContainer:contains(cap_tour_notes.txt)",
+            trigger: ".o-mail-Chatter .o-mail-AttachmentCard:contains(cap_tour_notes.txt)",
             run: "hover",
         },
         {
             content: "Click the Preview (eye) button",
             trigger:
-                ".o-mail-AttachmentContainer:contains(cap_tour_notes.txt) .o-mail-AttachmentButtons button.o-cap-Attachment-preview",
+                ".o-mail-AttachmentCard:contains(cap_tour_notes.txt) button.o-cap-Attachment-preview",
             run: "click",
         },
         {
@@ -18,9 +18,11 @@ registry.category("web_tour.tours").add("chatter_attachment_preview_tour", {
             trigger: ".o-cap-PreviewDialog .modal-title:contains(cap_tour_notes.txt)",
         },
         {
-            content: "The iframe points at the preview route, with the attachment access token",
+            // Odoo 18 sends no attachment token to internal users (they do
+            // not need one); portal access with a token is tested in Python.
+            content: "The iframe points at the preview route",
             trigger:
-                ".o-cap-PreviewDialog iframe.o-cap-PreviewDialog-frame[src*='/chatter_attachment_preview/preview/'][src*='?access_token=']",
+                ".o-cap-PreviewDialog iframe.o-cap-PreviewDialog-frame[src*='/chatter_attachment_preview/preview/']",
         },
         {
             content: "The iframe renders the file content",
@@ -41,13 +43,13 @@ registry.category("web_tour.tours").add("chatter_attachment_preview_tour", {
         },
         {
             content: "Hover the markdown attachment",
-            trigger: ".o-mail-Chatter .o-mail-AttachmentContainer:contains(cap_tour_readme.md)",
+            trigger: ".o-mail-Chatter .o-mail-AttachmentCard:contains(cap_tour_readme.md)",
             run: "hover",
         },
         {
             content: "Preview the markdown attachment",
             trigger:
-                ".o-mail-AttachmentContainer:contains(cap_tour_readme.md) .o-mail-AttachmentButtons button.o-cap-Attachment-preview",
+                ".o-mail-AttachmentCard:contains(cap_tour_readme.md) button.o-cap-Attachment-preview",
             run: "click",
         },
         {

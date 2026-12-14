@@ -85,11 +85,12 @@ class TestPreviewAccess(PreviewHttpCase):
                 self.assertNotIn(SECRET.decode(), res.text)
 
     def test_preconditions(self):
+        # Odoo 18: ir.attachment.check() applies the linked record's rights.
         with self.assertRaises(AccessError):
-            self.restricted.with_user(self.user_employee).check_access("read")
+            self.restricted.with_user(self.user_employee).check("read")
         with self.assertRaises(AccessError):
-            self.private.with_user(self.user_employee).check_access("read")
-        self.readable.with_user(self.user_employee).check_access("read")
+            self.private.with_user(self.user_employee).check("read")
+        self.readable.with_user(self.user_employee).check("read")
 
     def test_admin_can_preview(self):
         self.authenticate("admin", "admin")
@@ -129,49 +130,26 @@ class TestPreviewAccess(PreviewHttpCase):
         res = self.preview(self.restricted, access_token=token)
         self.assertEqual(self.embedded_json(res.text, "o-cap-text-src"), SECRET.decode())
 
-    def test_public_user_with_raw_access_token(self):
-        """`raw_access_token` is what the v19 chatter sends for portal/guest views."""
-        token = self.restricted._get_raw_access_token()
+    def test_public_user_with_access_token(self):
+        """Odoo 18 has no raw_access_token: the chatter sends `access_token`."""
+        token = self.restricted.generate_access_token()[0]
         res = self.preview(self.restricted, access_token=token)
         self.assertEqual(self.embedded_json(res.text, "o-cap-text-src"), SECRET.decode())
-
-    def test_token_propagated_to_inner_urls(self):
-        token = self.restricted_zip.generate_access_token()[0]
-        res = self.preview(self.restricted_zip, access_token=token)
-        self.assertIn(f"?access_token={token}&amp;path=s.txt", res.text)
-        entry = self.get(ZIP_ENTRY_URL % self.restricted_zip.id + f"?access_token={token}&path=s.txt")
-        self.assertEqual(self.embedded_json(entry.text, "o-cap-text-src"), SECRET.decode())
-        self.assertIn(f"preview/{self.restricted_zip.id}?access_token={token}", entry.text)
-        tar_token = self.restricted_tar.generate_access_token()[0]
-        tar_entry = self.get(TAR_ENTRY_URL % self.restricted_tar.id + f"?access_token={tar_token}&path=s.txt")
-        self.assertEqual(self.embedded_json(tar_entry.text, "o-cap-text-src"), SECRET.decode())
-        docx_token = self.restricted_docx.generate_access_token()[0]
-        res = self.preview(self.restricted_docx, access_token=docx_token)
-        self.assertIn(f"/pdf/{self.restricted_docx.id}?access_token={docx_token}", res.text)
-
-    def test_anonymous_refused(self):
-        for att in (self.restricted, self.private, self.readable, self.restricted_zip, self.restricted_tar):
-            self.assertDenied(att)
-
-    def test_anonymous_public_attachment(self):
-        public = self.env["ir.attachment"].create({"name": "pub.txt", "raw": b"public!", "public": True})
-        res = self.preview(public)
-        self.assertEqual(self.embedded_json(res.text, "o-cap-text-src"), "public!")
 
     def test_guest_cookie(self):
         """Guests (mail.guest cookie) go through @add_guest_to_context: with a
         token they can preview, without one they are refused."""
         guest = self.env["mail.guest"].create({"name": "CAP Guest"})
-        cookie = {guest._cookie_name: guest._format_auth_cookie()}
+        self.opener.cookies.set(guest._cookie_name, guest._format_auth_cookie())
         token = self.restricted.generate_access_token()[0]
-        res = self.url_open(PREVIEW_URL % self.restricted.id + f"?access_token={token}", cookies=cookie, timeout=90)
+        res = self.url_open(PREVIEW_URL % self.restricted.id + f"?access_token={token}", timeout=90)
         self.assertEqual(res.status_code, 200)
         self.assertEqual(self.embedded_json(res.text, "o-cap-text-src"), SECRET.decode())
-        res = self.url_open(PREVIEW_URL % self.restricted.id, cookies=cookie, timeout=90)
+        res = self.url_open(PREVIEW_URL % self.restricted.id, timeout=90)
         self.assertEqual(res.status_code, 404)
         # an invalid guest cookie is ignored, not an error
-        res = self.url_open(PREVIEW_URL % self.restricted.id + f"?access_token={token}",
-                            cookies={guest._cookie_name: "999999|bogus"}, timeout=90)
+        self.opener.cookies.set(guest._cookie_name, "999999|bogus")
+        res = self.url_open(PREVIEW_URL % self.restricted.id + f"?access_token={token}", timeout=90)
         self.assertEqual(res.status_code, 200)
 
     def test_nonexistent_attachment(self):

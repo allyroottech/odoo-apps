@@ -185,7 +185,7 @@ class TestTenderMismatch(TestPoSCommon):
             'login': 'tm_cashier',
             'company_id': self.env.company.id,
             'company_ids': [Command.set(self.env.company.ids)],
-            'group_ids': [Command.set([
+            'groups_id': [Command.set([
                 self.env.ref('base.group_user').id,
                 self.env.ref('point_of_sale.group_pos_user').id,
             ])],
@@ -252,12 +252,11 @@ class TestTenderMismatch(TestPoSCommon):
 
     def test_cash_change_order_not_fixable(self):
         """An order that gave cash change cannot be fixed, nor can its change line."""
-        orders = self._create_orders([{
-            'pos_order_lines_ui_args': [(self.product100, 1)],
-            'payments': [(self.cash_pm, 150)],
-            'pos_order_ui_args': {'amount_return': -50},
-        }])
-        order = next(iter(orders.values()))
+        # Odoo 18: the change is sent as a positive amount_return.
+        order_data = self.create_ui_order_data([(self.product100, 1)], payments=[(self.cash_pm, 150)])
+        order_data['amount_return'] = 50
+        order_ids = [o['id'] for o in self.env['pos.order'].sync_from_ui([order_data])['pos.order']]
+        order = self.env['pos.order'].browse(order_ids)
         change = order.payment_ids.filtered('is_change')
         main = order.payment_ids - change
         self.assertEqual(len(change), 1, "Odoo records the change as a separate cash line")

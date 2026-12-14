@@ -56,11 +56,16 @@ class TestPreviewImageDetection(PreviewHttpCase):
         self.assertIn("download=true", res.text)
         return res
 
-    def test_random_binary_detected_as_tga_shows_notice(self):
-        """The click-test case: Odoo 19 labels these bytes image/x-tga."""
+    def test_random_binary_is_not_an_image(self):
+        """Odoo 19 labels these bytes image/x-tga (notice); Odoo 18 says
+        application/octet-stream, so they take the unknown-binary route like
+        any other binary file (Office conversion, notice if it fails)."""
         att = self.attach("unknown.bin", RANDOM_BYTES)
-        self.assertTrue(att.mimetype.startswith("image/"), att.mimetype)
-        self.assertNoticeWithDownload(att)
+        self.assertEqual(att.mimetype, "application/octet-stream")
+        self.assertPreviewType(self.preview(att), "office")
+        # same file declared as an image: notice and download
+        tga = self.attach("unknown.tga", RANDOM_BYTES, mimetype="image/x-tga")
+        self.assertNoticeWithDownload(tga)
 
     def test_non_browser_image_formats_show_notice(self):
         for name, raw, mimetype in (

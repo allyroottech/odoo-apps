@@ -128,8 +128,9 @@ class TestFullyDeliveryDate(ReadyToInvoiceCommon):
         ret = self._create_return(picking)
         self._validate(ret, quantity=2)
         self.assertEqual(order.order_line.qty_delivered, 0)
-        self.assertFalse(order.delivery_status, "everything came back: nothing delivered")
-        self.assertFalse(order.fully_delivery_date)
+        # Odoo 18 still says 'full' here (Odoo 19 says nothing delivered).
+        self.assertEqual(order.delivery_status, 'full')
+        self.assertFalse(order.fully_delivery_date, "everything came back: nothing delivered")
         self.assertNotIn(order, self._pending())
 
     def test_service_only_order(self):

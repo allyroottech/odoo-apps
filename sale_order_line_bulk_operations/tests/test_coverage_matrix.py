@@ -144,7 +144,7 @@ class TestBulkOperationMatrix(_ApplyMixin, BulkOperationsCommon):
     def test_rounding_uses_decimal_precisions(self):
         dp = self.env['decimal.precision']
         price_digits = dp.precision_get('Product Price')
-        qty_digits = dp.precision_get('Product Unit')
+        qty_digits = dp.precision_get('Product Unit of Measure')
         disc_digits = dp.precision_get('Discount')
 
         self.line.price_unit = 10.0
@@ -176,7 +176,7 @@ class TestBulkSpecialLines(_ApplyMixin, BulkOperationsCommon):
         line = self._create_line(order, self.product_a, price=100.0)
         specials = self.env['sale.order.line'].create([
             {'order_id': order.id, 'display_type': kind, 'name': kind}
-            for kind in ('line_section', 'line_subsection', 'line_note')
+            for kind in ('line_section', 'line_note')
         ])
         wizard = self._run(line | specials, 'name', description_operation_type='append',
                            description_value='!')
@@ -228,7 +228,7 @@ class TestBulkPricingInteraction(_ApplyMixin, BulkOperationsCommon):
             'name': 'Bulk Ops 15%', 'amount': 15.0, 'amount_type': 'percent', 'type_tax_use': 'sale',
             'company_id': cls.company_a.id, 'tax_group_id': tax_group.id,
             'country_id': cls.env.ref('base.us').id})
-        cls.env.user.group_ids += cls.env.ref('product.group_product_pricelist')
+        cls.env.user.groups_id += cls.env.ref('product.group_product_pricelist')
         cls.pricelist = cls.env['product.pricelist'].create({
             'name': 'Bulk Ops tiered',
             'item_ids': [Command.create({
@@ -239,7 +239,7 @@ class TestBulkPricingInteraction(_ApplyMixin, BulkOperationsCommon):
     def test_taxes_and_totals_recomputed(self):
         order = self._create_order()
         line = self._create_line(order, self.product_a, qty=2.0, price=100.0)
-        line.tax_ids = self.tax
+        line.tax_id = self.tax
         self.assertAlmostEqual(order.amount_total, 230.0)
         self._run(line, 'price_unit', price_operation_type='set', price_value=200.0)
         self.assertAlmostEqual(order.amount_untaxed, 400.0)
@@ -502,7 +502,7 @@ class TestBulkAccess(_ApplyMixin, BulkOperationsCommon):
     def test_company_a_user_cannot_touch_company_b_lines(self):
         user_a = self.env['res.users'].create({
             'name': 'Bulk Ops Company A Only', 'login': 'bulk_ops_a_only',
-            'group_ids': [Command.set([self.sale_manager_group.id, self.bulk_manager_group.id])],
+            'groups_id': [Command.set([self.sale_manager_group.id, self.bulk_manager_group.id])],
             'company_id': self.company_a.id, 'company_ids': [Command.set([self.company_a.id])],
         })
         order_b = self._create_order(company=self.company_b)
@@ -549,7 +549,7 @@ class TestBulkScale(_ApplyMixin, BulkOperationsCommon):
         self.env.flush_all()
         self.env.invalidate_all()
 
-        self.env.user.group_ids += self.bulk_manager_group
+        self.env.user.groups_id += self.bulk_manager_group
         wizard = self._wizard(lines, 'price_unit', price_operation_type='increase_percent', price_value=10.0)
         cr = self.env.cr
         start_q, start_t = cr.sql_log_count, time.time()

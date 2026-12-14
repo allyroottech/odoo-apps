@@ -50,7 +50,7 @@ NUMERIC_FIELDS = ('price_unit', 'discount', 'product_uom_qty')
 PRECISION_BY_FIELD = {
     'price_unit': 'Product Price',
     'discount': 'Discount',
-    'product_uom_qty': 'Product Unit',
+    'product_uom_qty': 'Product Unit of Measure',
 }
 
 

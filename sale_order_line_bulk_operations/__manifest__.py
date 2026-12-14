@@ -21,7 +21,7 @@
 
 {
     'name': 'Sale Order Line Bulk Operations',
-    'version': '19.0.1.0.3',
+    'version': '18.0.1.0.3',
     'category': 'Sales',
     'summary': 'Filter, preview, bulk-update and safely undo changes across Sale Order Lines',
     'description': """
@@ -42,9 +42,7 @@ Workflow: Filter -> Select -> Preview -> Apply -> History -> Undo
 """,
     'author': 'AllyRoot Tech',
     'support': 'dev@allyroottech.com',
-    'images': [
-        'static/description/banner.png',
-    ],
+    'images': ['static/description/banner.gif'],
     # sale_management (not bare `sale`) is required: `sale` ships its own
     # "Sales" app menus with active=False, and it is sale_management's
     # post_init_hook that activates them. Depending on `sale` alone installs

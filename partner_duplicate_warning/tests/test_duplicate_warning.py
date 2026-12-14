@@ -226,7 +226,7 @@ class TestPartnerDuplicateWarningEdgeCases(common.TransactionCase):
         for phone in ('212 456 7890', '212-456-7890', '(212) 456.7890',
                       '2124567890', '+12124567890', '001 212 456 7890'):
             p = self._create(phone=phone)
-            self.assertEqual(p.phone_sanitized, '+12124567890', phone)
+            self.assertEqual(p.duplicate_phone_sanitized, '+12124567890', phone)
             self.assertEqual(p.same_phone_partner_id, p1, phone)
             p.unlink()
 
@@ -234,7 +234,7 @@ class TestPartnerDuplicateWarningEdgeCases(common.TransactionCase):
         self.env.company.country_id = False
         self._create(phone='+1 212-456-7890')
         p = self._create(phone='212 456 7890')
-        self.assertFalse(p.phone_sanitized)
+        self.assertFalse(p.duplicate_phone_sanitized)
         self.assertFalse(p.same_phone_partner_id)
 
     def test_phone_international_format_without_country(self):
@@ -255,14 +255,32 @@ class TestPartnerDuplicateWarningEdgeCases(common.TransactionCase):
     def test_invalid_phone_not_flagged(self):
         self._create(phone='abc')
         p = self._create(phone='abc')
-        self.assertFalse(p.phone_sanitized)
+        self.assertFalse(p.duplicate_phone_sanitized)
         self.assertFalse(p.same_phone_partner_id)
 
-    def test_no_mobile_field_on_partner(self):
-        # Odoo 19 already has a single `phone` field on res.partner (no
-        # `mobile`): the module only needs phone_sanitized.
-        self.assertNotIn('mobile', self.Partner._fields)
-        self.assertIn('phone_sanitized', self.Partner._fields)
+    def test_mobile_matches_other_contact_phone(self):
+        # Odoo 18 contacts have Phone and Mobile: any of them can match.
+        p1 = self._create(phone='+1 212-456-7890')
+        p2 = self._create(mobile='(212) 456 7890')
+        self.assertEqual(p2.duplicate_mobile_sanitized, '+12124567890')
+        self.assertEqual(p2.same_phone_partner_id, p1)
+
+    def test_phone_matches_other_contact_mobile(self):
+        p1 = self._create(phone='+1 212-555-0000', mobile='+1 212-456-7890')
+        p2 = self._create(phone='212 456 7890')
+        self.assertEqual(p2.same_phone_partner_id, p1)
+
+    def test_mobile_matches_mobile(self):
+        p1 = self._create(mobile='+32 470 12 34 56')
+        p2 = self._create(mobile='0470/12.34.56', country_id=self.be.id)
+        self.assertEqual(p2.same_phone_partner_id, p1)
+
+    def test_changing_mobile_updates_flag(self):
+        p1 = self._create(mobile='+1 212-456-7890')
+        p2 = self._create(mobile='+1 212-456-7891')
+        self.assertFalse(p2.same_phone_partner_id)
+        p2.mobile = '+1 212 456 7890'
+        self.assertEqual(p2.same_phone_partner_id, p1)
 
     def test_email_and_phone_flags_together(self):
         p1 = self._create(email='combo@example.com', phone='+1 212-555-0101')
@@ -427,13 +445,12 @@ class TestPartnerDuplicateWarningEdgeCases(common.TransactionCase):
         similar = tree.xpath("//div[@name='warning_similar_email_contact']")
         self.assertEqual(len(dup), 1)
         self.assertEqual(len(similar), 1)
-        # banners sit right after core's VAT / Company Registry warning
-        # (in 19.0 core's `warning_tax` covers both same_vat_partner_id and
-        # same_company_registry_partner_id)
-        warning_tax = dup[0].getprevious()
-        self.assertEqual(warning_tax.get('name'), 'warning_tax')
-        self.assertTrue(warning_tax.xpath(".//field[@name='same_vat_partner_id']"))
-        self.assertTrue(warning_tax.xpath(".//field[@name='same_company_registry_partner_id']"))
+        # banners sit right after core's VAT and Company Registry warnings
+        # (two separate banners in Odoo 18: warning_tax, warning_company)
+        warning_company = dup[0].getprevious()
+        self.assertEqual(warning_company.get('name'), 'warning_company')
+        self.assertTrue(warning_company.xpath(".//field[@name='same_company_registry_partner_id']"))
+        self.assertEqual(warning_company.getprevious().get('name'), 'warning_tax')
         self.assertEqual(similar[0].getprevious(), dup[0])
         for fname in ('same_email_partner_id', 'same_phone_partner_id', 'similar_email_partner_id'):
             nodes = tree.xpath(f"//div[@name='warning_duplicate_contact' or @name='warning_similar_email_contact']"

@@ -1,4 +1,4 @@
-# POS Tender Mismatch Detector (Odoo 19)
+# POS Tender Mismatch Detector (Odoo 18)
 
 Standalone module. Depends only on `point_of_sale`.
 

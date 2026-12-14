@@ -39,7 +39,7 @@ from markupsafe import Markup
 from PIL import Image
 
 from odoo import http
-from odoo.addons.mail.tools.discuss import add_guest_to_context
+from odoo.addons.mail.models.discuss.mail_guest import add_guest_to_context
 from odoo.http import content_disposition, request
 # Importing odoo.tools.image restricts PIL to the safe plugin subset Odoo
 # allows (BMP, GIF, JPEG, PNG, ICO, ...): we never load extra decoders.
@@ -109,6 +109,11 @@ class ChatterAttachmentPreviewController(http.Controller):
                 access_token=access_token,
                 field="raw",
             )
+            if not attachment.env.su:
+                # Odoo 18's ir.attachment.validate_access returns the record
+                # unchecked for internal and public users (the check happens
+                # on read). It is read with sudo below, so check here.
+                attachment.check('read')
         except Exception as exc:
             raise request.not_found() from exc
         return attachment.sudo()

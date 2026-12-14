@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-inherit="mail.AttachmentList" t-inherit-mode="extension">
-        <xpath expr="//div[hasclass('o-mail-AttachmentButtons')]" position="inside">
-            <button t-if="canPreviewAttachment(attachment)"
-                    class="o-cap-Attachment-preview btn bg-500 w-100 h-100 o-p-1_5 d-flex justify-content-center align-items-center shadow-sm"
-                    t-att-class="{ 'ms-2': canDownload(attachment) or showDelete }"
+        <!-- Odoo 18: file cards get a Preview button next to Remove/Download;
+             images get "Preview" in their actions menu (see getActions). -->
+        <xpath expr="//div[hasclass('o-mail-AttachmentCard-aside')]" position="attributes">
+            <attribute name="t-att-class">{ 'o-hasMultipleActions d-flex flex-column': (showDelete or canPreviewCard(attachment)) and !env.inComposer }</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('o-mail-AttachmentCard-aside')]/a[@title='Open Link']" position="before">
+            <button t-if="canPreviewCard(attachment)"
+                    class="o-cap-Attachment-preview btn d-flex align-items-center justify-content-center w-100 h-100 rounded-0 bg-300"
                     t-on-click.stop="() => this.onClickPreviewAttachment(attachment)"
                     title="Preview">
-                <i class="fa fa-eye o-text-white" role="img" aria-label="Preview"/>
+                <i class="fa fa-eye" role="img" aria-label="Preview"/>
             </button>
         </xpath>
     </t>

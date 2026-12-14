@@ -77,7 +77,7 @@ class SaleOrderLineBulkUpdateWizard(models.TransientModel):
     discount_value = fields.Float(string='Discount Value', digits='Discount')
 
     quantity_operation_type = fields.Selection(QUANTITY_OPERATIONS, string='Quantity Operation', default='set')
-    quantity_value = fields.Float(string='Quantity Value', digits='Product Unit')
+    quantity_value = fields.Float(string='Quantity Value', digits='Product Unit of Measure')
 
     description_operation_type = fields.Selection(DESCRIPTION_OPERATIONS, string='Description Operation', default='replace')
     description_value = fields.Char(string='Description Text')
@@ -193,7 +193,7 @@ class SaleOrderLineBulkUpdateWizard(models.TransientModel):
         precision_key = {
             'price_unit': 'Product Price',
             'discount': 'Discount',
-            'product_uom_qty': 'Product Unit',
+            'product_uom_qty': 'Product Unit of Measure',
         }[field_name]
         digits = self.env['decimal.precision'].precision_get(precision_key)
         if operation_type == 'set':

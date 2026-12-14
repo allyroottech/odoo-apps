@@ -27,7 +27,7 @@ class TestBulkUpdateTour(HttpCase):
 
     def test_bulk_update_main_flow(self):
         admin = self.env.ref('base.user_admin')
-        admin.group_ids += self.env.ref('sale_order_line_bulk_operations.group_bulk_operations_manager')
+        admin.groups_id += self.env.ref('sale_order_line_bulk_operations.group_bulk_operations_manager')
         product = self.env['product.product'].create({'name': 'Bulk Tour Product', 'list_price': 100.0})
         partner = self.env['res.partner'].create({'name': 'Bulk Tour Customer'})
         orders = self.env['sale.order'].create([{

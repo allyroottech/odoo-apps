@@ -21,6 +21,10 @@ patch(AttachmentList.prototype, {
         return !attachment.uploading && attachment.type !== "url";
     },
 
+    canPreviewCard(attachment) {
+        return !this.env.inComposer && this.canPreviewAttachment(attachment);
+    },
+
     onClickPreviewAttachment(attachment) {
         this.dialog.add(AttachmentPreviewDialog, { attachment });
     },

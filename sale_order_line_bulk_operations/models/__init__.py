@@ -23,3 +23,4 @@ from . import bulk_operation
 from . import bulk_operation_line
 from . import bulk_filter_fields
 from . import sale_order
+from . import sale_order_line

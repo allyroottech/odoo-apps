@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_delivery_extra" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.delivery.extra</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block name="sale_shipping_setting_container" position="inside">
+                <setting id="sale_auto_add_delivered_extras" company_dependent="1"
+                         help="Odoo standard: products delivered or returned that are not on the sales order get a new order line when the delivery is validated. Off: the order is left unchanged and the products are added only on request, from the delivery.">
+                    <field name="sale_auto_add_delivered_extras"/>
+                </setting>
+            </block>
+        </field>
+    </record>
+</odoo>

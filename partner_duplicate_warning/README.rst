@@ -34,6 +34,8 @@ Features
   existing contact.
 - Warns when a new or edited contact shares a phone number with an existing
   contact, matching across common formats rather than exact string equality.
+  Phone and Mobile are both compared, in any combination (the phone of one
+  contact can match the mobile of another).
 - Flags a likely typo in the email domain when the username already matches.
 - Adds a "Potential Duplicates" filter to the Contacts list, so duplicates
   created through imports, portal signups or API calls (which never pass

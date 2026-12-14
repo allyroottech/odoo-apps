@@ -20,7 +20,7 @@
 ################################################################################
 
 from odoo import fields, models, tools
-from odoo.fields import Domain
+from odoo.osv import expression
 
 
 class SaleOrderLineBulkFilterFields(models.Model):
@@ -67,5 +67,5 @@ class SaleOrderLineBulkFilterFields(models.Model):
         # sale order line in the database.
         scope = self.env.context.get('bulk_scope_line_ids')
         if isinstance(scope, (list, tuple)):
-            domain = Domain(domain) & Domain('id', 'in', [i for i in scope if isinstance(i, int)])
+            domain = expression.AND([domain or [], [('id', 'in', [i for i in scope if isinstance(i, int)])]])
         return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)

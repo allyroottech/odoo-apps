@@ -53,7 +53,7 @@ class TestBulkMultiCompany(BulkOperationsCommon):
             'name': 'Bulk Ops Isolated User',
             'login': 'bulk_ops_isolated',
             'email': 'bulk_ops_isolated@example.com',
-            'group_ids': [(6, 0, [self.salesman_group.id, self.bulk_user_group.id])],
+            'groups_id': [(6, 0, [self.salesman_group.id, self.bulk_user_group.id])],
             'company_id': company_c.id,
             'company_ids': [(6, 0, [company_c.id])],
         })
@@ -77,7 +77,7 @@ class TestBulkMultiCompany(BulkOperationsCommon):
             'name': 'Bulk Ops Other Manager',
             'login': 'bulk_ops_other_manager',
             'email': 'bulk_ops_other_manager@example.com',
-            'group_ids': [(6, 0, [self.sale_manager_group.id, self.bulk_manager_group.id])],
+            'groups_id': [(6, 0, [self.sale_manager_group.id, self.bulk_manager_group.id])],
             'company_id': company_c.id,
             'company_ids': [(6, 0, [company_c.id])],
         })

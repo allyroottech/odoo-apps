@@ -3,8 +3,8 @@ import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { parseFloat } from "@web/views/fields/parsers";
 import { useEffect } from "@odoo/owl";
-import { ask } from "@point_of_sale/app/utils/make_awaitable_dialog";
-import { ClosePosPopup } from "@point_of_sale/app/components/popups/closing_popup/closing_popup";
+import { ask } from "@point_of_sale/app/store/make_awaitable_dialog";
+import { ClosePosPopup } from "@point_of_sale/app/navbar/closing_popup/closing_popup";
 
 const { DateTime } = luxon;
 
@@ -82,7 +82,7 @@ patch(ClosePosPopup.prototype, {
             return false;
         }
         const max = this.getMaxDifference();
-        return Number.isFinite(max) && !this.pos.currency.isZero(max);
+        return Number.isFinite(max) && !this.env.utils.floatIsZero(max);
     },
     async confirm() {
         if (!this.state.tm.checked && this.tmHasDifference() && (await this.tmDetect())) {

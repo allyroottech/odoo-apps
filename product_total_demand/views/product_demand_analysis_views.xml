@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_demand_analysis_view_form" model="ir.ui.view">
+        <field name="name">product.demand.analysis.form</field>
+        <field name="model">product.demand.analysis</field>
+        <field name="arch" type="xml">
+            <form string="Total Demand" create="0">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="product_tmpl_id" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Period">
+                            <field name="period" widget="radio" options="{'horizontal': true}"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <button name="action_refresh" type="object" string="Recompute"
+                                    class="btn-primary" colspan="2"/>
+                        </group>
+                        <group string="Demand">
+                            <label for="direct_qty"/>
+                            <div class="o_row">
+                                <field name="direct_qty"/><field name="uom_id" readonly="1"/>
+                            </div>
+                            <label for="indirect_qty"/>
+                            <div class="o_row">
+                                <field name="indirect_qty"/><field name="uom_id" readonly="1"/>
+                            </div>
+                            <label for="total_qty"/>
+                            <div class="o_row fw-bold">
+                                <field name="total_qty"/><field name="uom_id" readonly="1"/>
+                            </div>
+                        </group>
+                    </group>
+                    <field name="product_ids" invisible="1"/>
+                    <field name="needs_recompute" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" name="needs_recompute_alert"
+                         invisible="not needs_recompute">
+                        The period changed. Click Recompute to update the figures.
+                    </div>
+                    <field name="line_ids">
+                        <list create="0" delete="0">
+                            <field name="source" widget="badge"
+                                   decoration-success="source == 'direct'"
+                                   decoration-info="source == 'bom'"/>
+                            <field name="product_id" optional="hide"/>
+                            <field name="sold_product_id"/>
+                            <field name="path" optional="show"/>
+                            <field name="bom_id" optional="show"/>
+                            <field name="bom_type" optional="show"/>
+                            <field name="sold_qty"/>
+                            <field name="sold_uom_id" optional="hide"/>
+                            <field name="factor" optional="show"/>
+                            <field name="demand_qty" sum="Total"/>
+                            <field name="uom_id"/>
+                            <button name="action_open_sales" type="object" string="Sales"
+                                    icon="fa-list" groups="sales_team.group_sale_salesman"
+                                    invisible="parent.needs_recompute"/>
+                        </list>
+                    </field>
+                    <p class="text-muted mt-2">
+                        Confirmed sales orders only. "Sold in Kits / BoMs" counts this
+                        product inside every kit or manufactured product that was
+                        sold, at every level of its bills of materials.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

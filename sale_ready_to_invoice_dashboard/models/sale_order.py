@@ -20,6 +20,7 @@
 ################################################################################
 
 from odoo import api, fields, models
+from odoo.tools import float_is_zero
 
 
 class SaleOrder(models.Model):
@@ -31,10 +32,10 @@ class SaleOrder(models.Model):
              "delivery to the customer was completed. Empty until "
              "delivery_status is 'full'.")
 
-    @api.depends('delivery_status', 'picking_ids.date_done')
+    @api.depends('delivery_status', 'picking_ids.date_done', 'order_line.qty_delivered')
     def _compute_fully_delivery_date(self):
         for order in self:
-            if order.delivery_status != 'full':
+            if order.delivery_status != 'full' or not order._has_delivered_stock_quantity():
                 order.fully_delivery_date = False
                 continue
             # Same picking domain as sale_stock's own _compute_effective_date,
@@ -46,3 +47,14 @@ class SaleOrder(models.Model):
             dates_list = [date for date in pickings.mapped('date_done') if date]
             last_delivery = max(dates_list, default=False)
             order.fully_delivery_date = last_delivery.date() if last_delivery else False
+
+    def _has_delivered_stock_quantity(self):
+        """Odoo 18 keeps an order 'Fully Delivered' after everything came
+        back; Odoo 19 does not. Same rule as 19: nothing delivered through
+        stock moves means not delivered."""
+        self.ensure_one()
+        return any(
+            line.qty_delivered_method != 'stock_move'
+            or not float_is_zero(line.qty_delivered, precision_rounding=line.product_uom.rounding)
+            for line in self.order_line
+        )

@@ -7,9 +7,8 @@ import {
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
-import { describe, expect, mockUserAgent, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import { animationFrame, queryOne } from "@odoo/hoot-dom";
-import { isMobileOS } from "@web/core/browser/feature_detection";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -47,10 +46,10 @@ test("preview button opens the preview dialog (chatter)", async () => {
     await start();
     await openFormView("res.partner", partnerId);
     await click(
-        ".o-mail-Chatter .o-mail-AttachmentContainer[title='report.docx'] button.o-cap-Attachment-preview[title='Preview']"
+        ".o-mail-Chatter .o-mail-AttachmentCard[title='report.docx'] button.o-cap-Attachment-preview[title='Preview']"
     );
     await contains(".o-cap-PreviewDialog .modal-title:text('report.docx')");
-    // The v19 mock server does not serialize `raw_access_token` (the real
+    // The mock server does not serialize `raw_access_token` (the real
     // server does): the token in the iframe URL is checked by the tour.
     await contains(
         `.o-cap-PreviewDialog iframe.o-cap-PreviewDialog-frame[data-src^='/chatter_attachment_preview/preview/${attachmentId}']`
@@ -69,36 +68,36 @@ test("preview button is shown for binary files but not for URL attachments", asy
     ]);
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-AttachmentContainer", { count: 2 });
-    await contains(".o-mail-AttachmentContainer[title='notes.txt'] .o-cap-Attachment-preview");
-    await contains(".o-mail-AttachmentContainer[title='Odoo'] .o-cap-Attachment-preview", {
+    await contains(".o-mail-AttachmentCard", { count: 2 });
+    await contains(".o-mail-AttachmentCard[title='notes.txt'] .o-cap-Attachment-preview");
+    await contains(".o-mail-AttachmentCard[title='Odoo'] .o-cap-Attachment-preview", {
         count: 0,
     });
     // core buttons are still there, untouched
-    await contains(".o-mail-AttachmentContainer[title='notes.txt'] [title='Download']");
+    await contains(".o-mail-AttachmentCard[title='notes.txt'] [title='Download']");
+    await contains(".o-mail-AttachmentCard[title='Odoo'] [title='Open Link']");
 });
 
 test("clicking preview does not open the core file viewer", async () => {
     const { channelId } = await setupChannelWith([{ name: "pic.png", mimetype: "image/png" }]);
     await start();
     await openDiscuss(channelId);
-    await click(".o-mail-AttachmentContainer[title='pic.png'] .o-cap-Attachment-preview");
+    await click(".o-mail-AttachmentImage[title='pic.png'] [title='Actions']");
+    await click(".dropdown-item:text('Preview')");
     await contains(".o-cap-PreviewDialog");
     await contains(".o-FileViewer", { count: 0 });
 });
 
-test("Preview is the first action of the mobile actions menu", async () => {
-    const { channelId } = await setupChannelWith([{ name: "notes.txt", mimetype: "text/plain" }]);
+test("Preview is the first action of the image actions menu", async () => {
+    const { channelId } = await setupChannelWith([{ name: "pic.png", mimetype: "image/png" }]);
     await start();
     await openDiscuss(channelId);
-    mockUserAgent("android");
-    expect(isMobileOS()).toBe(true);
-    await click(".o-mail-AttachmentContainer [title='Actions']");
+    await click(".o-mail-AttachmentImage[title='pic.png'] [title='Actions']");
     await contains(".dropdown-item:first:text('Preview')");
     await contains(".dropdown-item:text('Download')");
     await contains(".dropdown-item .fa-eye");
     await click(".dropdown-item:text('Preview')");
-    await contains(".o-cap-PreviewDialog .modal-title:text('notes.txt')");
+    await contains(".o-cap-PreviewDialog .modal-title:text('pic.png')");
 });
 
 // -- Escape while focus is inside the preview iframe ------------------------
@@ -110,7 +109,7 @@ async function openPreviewFrame() {
     const { channelId } = await setupChannelWith([{ name: "notes.txt", mimetype: "text/plain" }]);
     await start();
     await openDiscuss(channelId);
-    await click(".o-mail-AttachmentContainer[title='notes.txt'] .o-cap-Attachment-preview");
+    await click(".o-mail-AttachmentCard[title='notes.txt'] .o-cap-Attachment-preview");
     await contains(".o-cap-PreviewDialog iframe.o-cap-PreviewDialog-frame");
     return queryOne(".o-cap-PreviewDialog iframe.o-cap-PreviewDialog-frame");
 }

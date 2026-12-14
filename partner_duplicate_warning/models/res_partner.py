@@ -42,7 +42,24 @@ class ResPartner(models.Model):
         'res.partner', compute='_compute_duplicate_contact_partner_id', store=True,
         help="Another contact with the same email username but a slightly different domain (possible typo).")
 
-    @api.depends('email', 'phone_sanitized')
+    # Odoo 18 contacts have both Phone and Mobile: each number is stored in
+    # E.164 form so both can be compared with any number of another contact.
+    duplicate_phone_sanitized = fields.Char(
+        compute='_compute_duplicate_numbers_sanitized', store=True, index='btree_not_null')
+    duplicate_mobile_sanitized = fields.Char(
+        compute='_compute_duplicate_numbers_sanitized', store=True, index='btree_not_null')
+
+    @api.depends('phone', 'mobile', 'country_id')
+    def _compute_duplicate_numbers_sanitized(self):
+        for partner in self:
+            partner.duplicate_phone_sanitized = partner._phone_format(fname='phone') or False
+            partner.duplicate_mobile_sanitized = partner._phone_format(fname='mobile') or False
+
+    def _duplicate_numbers(self):
+        self.ensure_one()
+        return {number for number in (self.duplicate_phone_sanitized, self.duplicate_mobile_sanitized) if number}
+
+    @api.depends('email', 'duplicate_phone_sanitized', 'duplicate_mobile_sanitized')
     def _compute_duplicate_contact_partner_id(self):
         for partner in self:
             partner.same_email_partner_id = False
@@ -68,9 +85,11 @@ class ResPartner(models.Model):
                         partner.similar_email_partner_id = partner._find_similar_email_domain_partner(
                             Partner, domain, normalized)
 
-            if partner.phone_sanitized:
+            numbers = list(partner._duplicate_numbers())
+            if numbers:
                 partner.same_phone_partner_id = Partner.search(
-                    domain + [('phone_sanitized', '=', partner.phone_sanitized)], limit=1)
+                    domain + ['|', ('duplicate_phone_sanitized', 'in', numbers),
+                              ('duplicate_mobile_sanitized', 'in', numbers)], limit=1)
 
     def _find_similar_email_domain_partner(self, Partner, domain, normalized_email):
         """Find a contact with the same email username but a slightly

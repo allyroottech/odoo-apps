@@ -362,14 +362,14 @@ class PosSession(models.Model):
         template = Markup(_("Payment of %(amount)s corrected from <b>%(old)s</b> to <b>%(new)s</b> by %(user)s."))
         reason_html = Markup("<br/>") + _("Reason: %s", reason) if reason else ''
         for payment, old_method in zip(payments, old_methods):
-            payment.pos_order_id.message_post(body=template % {
+            payment.pos_order_id.sudo().message_post(body=template % {
                 'amount': self._tm_format_amount(payment.amount),
                 'old': old_method.name,
                 'new': target.name,
                 'user': user_name,
             } + reason_html)
 
-        self.message_post(body=Markup(_(
+        self.sudo().message_post(body=Markup(_(
             "%(count)s payment(s) totalling %(amount)s corrected to <b>%(new)s</b> by %(user)s."
         )) % {
             'count': len(payments),

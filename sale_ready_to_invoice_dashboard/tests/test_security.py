@@ -58,9 +58,9 @@ class TestReadyToInvoiceSecurity(ReadyToInvoiceCommon):
 
     def test_group_definition(self):
         group = self.env.ref(SEE_ALL)
-        # v19: the group widens visibility only; it does not grant Sales rights itself
+        # the group widens visibility only; it does not grant Sales rights itself
         self.assertFalse(group.implied_ids)
-        self.assertNotIn(group, self.env.ref('sales_team.group_sale_manager').all_implied_ids,
+        self.assertNotIn(group, self.env.ref('sales_team.group_sale_manager').trans_implied_ids,
                          "must be granted explicitly, not via Sales Administrator")
         rule = self.env.ref('sale_ready_to_invoice_dashboard.sale_order_ready_to_invoice_rule_see_all')
         self.assertEqual(rule._name, 'ir.rule')

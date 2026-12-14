@@ -39,15 +39,40 @@ function clickInsideFrame(selector) {
 }
 
 function openPreview(name) {
+    // Odoo 18: images show as thumbnails with "Preview" in their actions
+    // menu; other files show as cards with a Preview button.
+    if (/\.(png|jpe?g|gif|webp|bmp)$/i.test(name)) {
+        return [
+            {
+                content: `Hover ${name}`,
+                trigger: `.o-mail-Chatter .o-mail-AttachmentImage[title='${name}']`,
+                run: "hover",
+            },
+            {
+                content: `Open the actions of ${name}`,
+                trigger: `.o-mail-AttachmentImage[title='${name}'] button[title='Actions']`,
+                run: "click",
+            },
+            {
+                content: `Preview ${name}`,
+                trigger: ".o-dropdown--menu .dropdown-item:contains(Preview)",
+                run: "click",
+            },
+            {
+                content: "The preview dialog is open",
+                trigger: `.o-cap-PreviewDialog .modal-title:contains(${name})`,
+            },
+        ];
+    }
     return [
         {
             content: `Hover ${name}`,
-            trigger: `.o-mail-Chatter .o-mail-AttachmentContainer:contains(${name})`,
+            trigger: `.o-mail-Chatter .o-mail-AttachmentCard:contains(${name})`,
             run: "hover",
         },
         {
             content: `Preview ${name}`,
-            trigger: `.o-mail-AttachmentContainer:contains(${name}) .o-mail-AttachmentButtons button.o-cap-Attachment-preview`,
+            trigger: `.o-mail-AttachmentCard:contains(${name}) button.o-cap-Attachment-preview`,
             run: "click",
         },
         {

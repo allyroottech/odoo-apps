@@ -21,7 +21,7 @@
 
 {
     'name': 'Sale Ready to Invoice Dashboard',
-    'version': '19.0.1.0.2',
+    'version': '18.0.1.0.2',
     'category': 'Sales',
     'summary': 'Dashboard of sales orders that are fully delivered but still not invoiced',
     'description': """
@@ -51,9 +51,7 @@
     ],
     'author': 'AllyRoot Tech',
     'support': 'dev@allyroottech.com',
-    'images': [
-        'static/description/banner.png',
-    ],
+    'images': ['static/description/banner.gif'],
     'assets': {
         'web.assets_tests': [
             'sale_ready_to_invoice_dashboard/static/tests/tours/**/*',

@@ -66,12 +66,11 @@ class TestReadyToInvoiceViews(ReadyToInvoiceCommon):
         self._deliver_all(o2, old)
         domain = self._action_domain(ALL_ACTION, self.env.user) + self._aging_filter_domain()
         res = self.env['sale.order'].web_read_group(
-            domain + [('id', 'in', (o1 | o2).ids)], ['user_id'], ['__count'],
-            auto_unfold=True, unfold_read_specification={'fully_delivery_date': {}, 'amount_total': {}},
+            domain + [('id', 'in', (o1 | o2).ids)], ['fully_delivery_date', 'amount_total'], ['user_id'],
         )
         groups = {g['user_id'][0]: g for g in res['groups']}
         self.assertEqual(set(groups), {self.salesman_1.id, self.salesman_2.id})
-        self.assertEqual(groups[self.salesman_1.id]['__count'], 1)
+        self.assertEqual(groups[self.salesman_1.id]['user_id_count'], 1)
 
     def test_fields_metadata(self):
         field = self.env['sale.order']._fields['fully_delivery_date']
