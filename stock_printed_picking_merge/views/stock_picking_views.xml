@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_printed_merge" model="ir.ui.view">
+        <field name="name">stock.picking.form.printed.merge</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/header" position="after">
+                <div class="alert alert-warning mb-0" role="alert" name="printed_merge_alert"
+                     invisible="not lines_added_after_print">
+                    New lines were added after this transfer was printed.
+                    Print it again so the paper copy is complete.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="vpicktree_printed_merge" model="ir.ui.view">
+        <field name="name">stock.picking.list.printed.merge</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <field name="state" position="before">
+                <field name="lines_added_after_print" string="Reprint" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_picking_internal_search_printed_merge" model="ir.ui.view">
+        <field name="name">stock.picking.search.printed.merge</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_internal_search"/>
+        <field name="arch" type="xml">
+            <filter name="backorder" position="after">
+                <filter name="lines_added_after_print" string="Changed After Printing"
+                        domain="[('lines_added_after_print', '=', True), ('state', 'not in', ('done', 'cancel'))]"/>
+            </filter>
+        </field>
+    </record>
+</odoo>

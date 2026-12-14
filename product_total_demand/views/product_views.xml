@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- product.product's form inherits this template form, so the button
+         shows on both; each model has its own field and action. -->
+    <record id="product_template_form_view_total_demand" model="ir.ui.view">
+        <field name="name">product.template.form.total.demand</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <!-- First in the button box, so it is not hidden under "More". -->
+            <xpath expr="//div[@name='button_box']/*[1]" position="before">
+                <button class="oe_stat_button" name="action_open_total_demand" type="object"
+                        icon="show_chart" invisible="not sale_ok or not id"
+                        groups="sales_team.group_sale_salesman,mrp.group_mrp_user"
+                        help="Sold in the last 12 months: on its own and inside kits and bills of materials">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="total_demand_qty" class="mr4"/>
+                            <field name="uom_name"/>
+                        </span>
+                        <span class="o_stat_text">Total Demand</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mail_activity_type_customer_reply" model="mail.activity.type">
+        <field name="name">Customer Reply (Salesperson Away)</field>
+        <field name="summary">Answer the customer</field>
+        <field name="icon">reply</field>
+        <field name="res_model">sale.order</field>
+        <field name="delay_count">0</field>
+        <field name="sequence">40</field>
+    </record>
+</odoo>

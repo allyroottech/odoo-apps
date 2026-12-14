@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_printed_merge" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.printed.merge</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block name="operations_setting_container" position="inside">
+                <setting id="picking_merge_printed" company_dependent="1"
+                         help="New order lines join the open transfer of the same order, even after it was printed. The transfer is marked so it can be printed again.">
+                    <field name="picking_merge_printed"/>
+                </setting>
+            </block>
+        </field>
+    </record>
+</odoo>

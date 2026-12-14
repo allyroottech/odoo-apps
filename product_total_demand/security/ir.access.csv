@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_product_demand_analysis_sale,Total Demand: sales users,product.demand.analysis,sales_team.group_sale_salesman,crud,
+access_product_demand_analysis_mrp,Total Demand: manufacturing users,product.demand.analysis,mrp.group_mrp_user,crud,
+access_product_demand_analysis_line_sale,Total Demand lines: sales users,product.demand.analysis.line,sales_team.group_sale_salesman,crud,
+access_product_demand_analysis_line_mrp,Total Demand lines: manufacturing users,product.demand.analysis.line,mrp.group_mrp_user,crud,
