@@ -39,4 +39,4 @@ when the return date is unknown) and "Sales Cover" in My Profile. The cover
 needs access to all sales documents. Without one, the sales team leader
 covers.
 
-Support: dev@allyroottech.com
+Support: info@allyroottech.com

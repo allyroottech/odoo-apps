@@ -95,4 +95,4 @@ Other Odoo versions are on the other branches of this repository (18.0, 19.0, 20
 
 ## Support
 
-Questions, bugs or a feature you need: dev@allyroottech.com
+Questions, bugs or a feature you need: info@allyroottech.com
