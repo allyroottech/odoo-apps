@@ -37,4 +37,4 @@ Sales users and Manufacturing users see the totals for all orders (quantities
 only; amounts and customers stay hidden). Opening the sales behind a line
 needs sales rights.
 
-Support: dev@allyroottech.com
+Support: info@allyroottech.com
