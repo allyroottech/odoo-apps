@@ -1,0 +1,10 @@
+id,name,model_id,group_id/id,operation,domain
+access_pos_expiry_markdown_rule_user,pos.expiry.markdown.rule user,pos.expiry.markdown.rule,point_of_sale.group_pos_user,r,
+access_pos_expiry_markdown_rule_manager,pos.expiry.markdown.rule manager,pos.expiry.markdown.rule,point_of_sale.group_pos_manager,crud,
+access_pos_expiry_markdown_tier_user,pos.expiry.markdown.tier user,pos.expiry.markdown.tier,point_of_sale.group_pos_user,r,
+access_pos_expiry_markdown_tier_manager,pos.expiry.markdown.tier manager,pos.expiry.markdown.tier,point_of_sale.group_pos_manager,crud,
+access_pos_expiry_markdown_item_user,pos.expiry.markdown.item user,pos.expiry.markdown.item,point_of_sale.group_pos_user,ru,
+access_pos_expiry_markdown_item_manager,pos.expiry.markdown.item manager,pos.expiry.markdown.item,point_of_sale.group_pos_manager,rud,
+rule_pos_expiry_markdown_rule_company,Expiry markdown rule: multi-company,pos.expiry.markdown.rule,,crud,"[('company_id', 'in', company_ids)]"
+rule_pos_expiry_markdown_tier_company,Expiry markdown tier: multi-company,pos.expiry.markdown.tier,,crud,"[('company_id', 'in', company_ids)]"
+rule_pos_expiry_markdown_item_company,Near-expiry stock: multi-company,pos.expiry.markdown.item,,crud,"[('company_id', 'in', company_ids)]"

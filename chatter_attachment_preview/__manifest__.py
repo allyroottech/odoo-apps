@@ -42,7 +42,7 @@ specific formats simply show a download notice until it is added.
     "version": "20.0.1.1.1",
     "category": "Productivity",
     "author": "AllyRoot Tech",
-    "support": "dev@allyroottech.com",
+    "support": "info@allyroottech.com",
     "license": "LGPL-3",
     "depends": ["mail", "web"],
     "data": [

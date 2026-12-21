@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_pos_expiry_markdown_item"
+              name="Near-Expiry Stock"
+              parent="point_of_sale.pos_config_menu_catalog"
+              action="action_pos_expiry_markdown_item"
+              groups="point_of_sale.group_pos_user"
+              sequence="40"/>
+    <menuitem id="menu_pos_expiry_markdown_rule"
+              name="Expiry Markdown Rules"
+              parent="point_of_sale.menu_point_config_product"
+              action="action_pos_expiry_markdown_rule"
+              groups="point_of_sale.group_pos_manager"
+              sequence="60"/>
+    <menuitem id="menu_pos_expiry_markdown_report"
+              name="Expiry Markdowns"
+              parent="point_of_sale.menu_point_rep"
+              action="action_pos_expiry_markdown_report"
+              groups="point_of_sale.group_pos_manager"
+              sequence="60"/>
+</odoo>
