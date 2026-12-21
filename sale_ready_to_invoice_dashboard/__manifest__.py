@@ -53,7 +53,7 @@
         'views/sale_order_dashboard_views.xml',
     ],
     'author': 'AllyRoot Tech',
-    'support': 'dev@allyroottech.com',
+    'support': 'info@allyroottech.com',
     'images': ['static/description/banner.gif'],
     'assets': {
         'web.assets_tests': [

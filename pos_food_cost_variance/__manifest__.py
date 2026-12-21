@@ -45,7 +45,7 @@ really used between two stock counts, per ingredient and per kitchen.
   intervals, gross count-error detection and one-click recipe correction.
     """,
     'author': 'AllyRoot Tech',
-    'support': 'dev@allyroottech.com',
+    'support': 'info@allyroottech.com',
     'depends': ['pos_mrp'],
     'external_dependencies': {
         'python': ['numpy', 'scipy'],

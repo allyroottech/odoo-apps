@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_expiry_markdown.Orderline" t-inherit="point_of_sale.Orderline" t-inherit-mode="extension">
+        <xpath expr="//ul[hasclass('info-list')]/li[@t-if='vals.discount']" position="after">
+            <li t-if="line.expiry_markdown_pct" class="expiry-markdown text-warning-emphasis">
+                <i class="fa fa-clock-o pe-1" role="img" aria-label="Near expiry" title="Near expiry"/>
+                <em t-esc="line.getExpiryMarkdownLabel()"/>
+            </li>
+        </xpath>
+    </t>
+</templates>

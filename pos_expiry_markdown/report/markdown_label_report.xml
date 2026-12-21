@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_markdown_label" model="ir.actions.report">
+        <field name="name">Markdown Labels</field>
+        <field name="model">pos.expiry.markdown.item</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pos_expiry_markdown.report_markdown_label</field>
+        <field name="report_file">pos_expiry_markdown.report_markdown_label</field>
+        <field name="print_report_name">'Markdown Labels'</field>
+        <field name="binding_model_id" ref="model_pos_expiry_markdown_item"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_markdown_label">
+        <t t-call="web.html_container">
+            <t t-call="web.basic_layout">
+                <div class="page">
+                    <t t-foreach="docs.filtered(lambda d: d.action == 'discount')" t-as="item">
+                        <div class="o_expiry_markdown_label"
+                             style="display: inline-block; width: 31%; margin: 0.5%; padding: 8px;
+                                    border: 2px dashed #333; vertical-align: top; page-break-inside: avoid;">
+                            <div style="font-weight: bold; font-size: 14px;" t-out="item.product_id.display_name"/>
+                            <div style="font-size: 11px;">
+                                Lot <span t-out="item.lot_id.name"/> ·
+                                <t t-if="item.rule_id.date_field == 'use_date'">Best before</t>
+                                <t t-else="">Use by</t>
+                                <span t-field="item.expiry_date"/>
+                            </div>
+                            <div style="margin-top: 6px;">
+                                <span style="text-decoration: line-through; font-size: 13px;"
+                                      t-field="item.list_price"
+                                      t-options="{'widget': 'monetary', 'display_currency': item.currency_id}"/>
+                                <span style="font-size: 22px; font-weight: bold; margin-left: 6px;"
+                                      t-field="item.markdown_price"
+                                      t-options="{'widget': 'monetary', 'display_currency': item.currency_id}"/>
+                            </div>
+                            <div style="font-size: 16px; font-weight: bold;">
+                                -<span t-out="'%g' % item.discount"/> %
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
