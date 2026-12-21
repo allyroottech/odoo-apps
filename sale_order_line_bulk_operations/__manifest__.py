@@ -44,7 +44,7 @@ Workflow: Filter -> Select -> Preview -> Apply -> History -> Undo
 * Bulk updates can be safely undone, without overwriting later manual edits.
 """,
     'author': 'AllyRoot Tech',
-    'support': 'dev@allyroottech.com',
+    'support': 'info@allyroottech.com',
     'images': ['static/description/banner.gif'],
     # sale_management (not bare `sale`) is required: `sale` ships its own
     # "Sales" app menus with active=False, and it is sale_management's

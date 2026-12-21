@@ -60,7 +60,7 @@
         ],
     },
     'author': 'AllyRoot Tech',
-    'support': 'dev@allyroottech.com',
+    'support': 'info@allyroottech.com',
     'images': ['static/description/banner.gif'],
     'installable': True,
     'application': False,

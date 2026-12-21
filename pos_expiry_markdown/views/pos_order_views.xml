@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Markdown columns in the order lines of a POS order -->
+    <record id="view_pos_pos_form_inherit_expiry_markdown" model="ir.ui.view">
+        <field name="name">pos.order.form.expiry.markdown</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='lines']/list/field[@name='discount']" position="after">
+                <field name="expiry_markdown_pct" string="Expiry %" optional="show"
+                       invisible="not expiry_markdown_pct and not expiry_check"/>
+                <field name="expiry_check" optional="show" widget="badge"
+                       decoration-success="expiry_check == 'ok'"
+                       decoration-danger="expiry_check in ('over', 'blocked')"
+                       decoration-warning="expiry_check in ('missed', 'unknown')"/>
+            </xpath>
+            <xpath expr="//field[@name='lines']/form//field[@name='discount']" position="after">
+                <field name="expiry_markdown_pct" invisible="not expiry_markdown_pct and not expiry_check"/>
+                <field name="expiry_check" invisible="not expiry_check"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Markdown report on order lines -->
+    <record id="pos_order_line_expiry_markdown_view_list" model="ir.ui.view">
+        <field name="name">pos.order.line.list.expiry.markdown</field>
+        <field name="model">pos.order.line</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="Expiry Markdowns" create="0" edit="0" delete="0"
+                  decoration-danger="expiry_check in ('over', 'blocked')"
+                  decoration-warning="expiry_check in ('missed', 'unknown')">
+                <field name="expiry_sale_date"/>
+                <field name="order_id"/>
+                <field name="product_id"/>
+                <field name="expiry_lot_id"/>
+                <field name="expiry_markdown_date" optional="show"/>
+                <field name="expiry_days_left" optional="show"/>
+                <field name="qty" sum="Total"/>
+                <field name="price_unit" widget="monetary" optional="hide"/>
+                <field name="discount" string="Line Disc. %" optional="hide"/>
+                <field name="expiry_markdown_pct"/>
+                <field name="expiry_allowed_pct" optional="show"/>
+                <field name="expiry_check" widget="badge"
+                       decoration-success="expiry_check == 'ok'"
+                       decoration-danger="expiry_check in ('over', 'blocked')"
+                       decoration-warning="expiry_check in ('missed', 'unknown')"/>
+                <field name="expiry_markdown_amount" sum="Total" widget="monetary"/>
+                <field name="expiry_revenue" sum="Total" widget="monetary"/>
+                <field name="expiry_rule_id" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="pos_order_line_expiry_markdown_view_pivot" model="ir.ui.view">
+        <field name="name">pos.order.line.pivot.expiry.markdown</field>
+        <field name="model">pos.order.line</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <pivot string="Expiry Markdowns" sample="1">
+                <field name="product_id" type="row"/>
+                <field name="expiry_sale_date" interval="month" type="col"/>
+                <field name="qty" type="measure"/>
+                <field name="expiry_revenue" type="measure"/>
+                <field name="expiry_markdown_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="pos_order_line_expiry_markdown_view_graph" model="ir.ui.view">
+        <field name="name">pos.order.line.graph.expiry.markdown</field>
+        <field name="model">pos.order.line</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <graph string="Expiry Markdowns" type="bar" sample="1">
+                <field name="expiry_sale_date" interval="week"/>
+                <field name="expiry_revenue" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="pos_order_line_expiry_markdown_view_search" model="ir.ui.view">
+        <field name="name">pos.order.line.search.expiry.markdown</field>
+        <field name="model">pos.order.line</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <search string="Expiry Markdowns">
+                <field name="product_id"/>
+                <field name="order_id"/>
+                <field name="expiry_lot_id"/>
+                <field name="expiry_rule_id"/>
+                <filter name="marked_down" string="Marked Down" domain="[('expiry_markdown_pct', '>', 0)]"/>
+                <separator/>
+                <filter name="issues" string="To Check"
+                        domain="[('expiry_check', 'in', ('over', 'blocked', 'missed', 'unknown'))]"/>
+                <filter name="over" string="Above the Rule" domain="[('expiry_check', '=', 'over')]"/>
+                <filter name="blocked" string="Blocked Lot Sold" domain="[('expiry_check', '=', 'blocked')]"/>
+                <filter name="missed" string="Not Applied" domain="[('expiry_check', '=', 'missed')]"/>
+                <separator/>
+                <filter name="refunds" string="Refunds" domain="[('refunded_orderline_id', '!=', False)]"/>
+                <separator/>
+                <filter name="sale_date" string="Sale Date" date="expiry_sale_date"/>
+                <group>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_rule" string="Rule" context="{'group_by': 'expiry_rule_id'}"/>
+                    <filter name="group_tier" string="Tier" context="{'group_by': 'expiry_tier_id'}"/>
+                    <filter name="group_check" string="Check" context="{'group_by': 'expiry_check'}"/>
+                    <filter name="group_date" string="Sale Date" context="{'group_by': 'expiry_sale_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_expiry_markdown_report" model="ir.actions.act_window">
+        <field name="name">Expiry Markdowns</field>
+        <field name="res_model">pos.order.line</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('expiry_check', '!=', False)]</field>
+        <field name="search_view_id" ref="pos_order_line_expiry_markdown_view_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('pos_order_line_expiry_markdown_view_pivot')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('pos_order_line_expiry_markdown_view_graph')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('pos_order_line_expiry_markdown_view_list')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No expiry markdown sold yet</p>
+            <p>Lines sold with an expiry markdown, or checked against a rule, appear here.</p>
+        </field>
+    </record>
+</odoo>

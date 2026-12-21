@@ -1,0 +1,6 @@
+# Python libraries required by modules of this repository.
+# Odoo.sh installs this file automatically on every build.
+
+# pos_food_cost_variance: Variance Explainer (numerical estimation).
+numpy>=1.26.4
+scipy>=1.11.4

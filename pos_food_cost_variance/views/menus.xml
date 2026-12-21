@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_food_cost_root" name="Food Cost" parent="point_of_sale.menu_point_root"
+              sequence="25" groups="group_food_cost_user"/>
+    <menuitem id="menu_food_cost_variance" name="Variance" parent="menu_food_cost_root"
+              action="action_pos_food_interval" sequence="10"/>
+    <menuitem id="menu_food_cost_explainer" name="Variance Explainer" parent="menu_food_cost_root"
+              action="action_pos_food_explanation" sequence="20"/>
+    <menuitem id="menu_food_cost_drift" name="Portioning Drift" parent="menu_food_cost_root"
+              action="action_pos_food_explanation_line" sequence="30"/>
+    <menuitem id="menu_food_cost_counts" name="Counts" parent="menu_food_cost_root"
+              action="action_pos_food_count" sequence="40"/>
+    <menuitem id="menu_food_cost_waste" name="POS Waste" parent="menu_food_cost_root"
+              action="action_pos_food_waste" sequence="50"/>
+    <menuitem id="menu_food_cost_kitchens" name="Kitchens" parent="menu_food_cost_root"
+              action="action_pos_food_kitchen" sequence="90" groups="group_food_cost_manager"/>
+</odoo>

@@ -43,10 +43,8 @@ This module:
 * Keeps a full audit log of every correction, with a per-cashier report.
     """,
     'author': 'AllyRoot Tech',
-    'support': 'dev@allyroottech.com',
-    'images': [
-        'static/description/banner.png',
-    ],
+    'support': 'info@allyroottech.com',
+    'images': ['static/description/banner.gif'],
     'depends': ['point_of_sale'],
     'data': [
         'security/security.xml',

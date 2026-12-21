@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pos_expiry_markdown_rule_view_list" model="ir.ui.view">
+        <field name="name">pos.expiry.markdown.rule.list</field>
+        <field name="model">pos.expiry.markdown.rule</field>
+        <field name="arch" type="xml">
+            <list string="Expiry Markdown Rules">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="date_field"/>
+                <field name="tier_summary"/>
+                <field name="product_tmpl_ids" widget="many2many_tags" optional="show"/>
+                <field name="categ_ids" widget="many2many_tags" optional="show"/>
+                <field name="pos_config_ids" widget="many2many_tags" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="pos_expiry_markdown_rule_view_form" model="ir.ui.view">
+        <field name="name">pos.expiry.markdown.rule.form</field>
+        <field name="model">pos.expiry.markdown.rule</field>
+        <field name="arch" type="xml">
+            <form string="Expiry Markdown Rule">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Fresh dairy"/></h1>
+                    </div>
+                    <group>
+                        <group string="Applies To">
+                            <field name="product_tmpl_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                            <field name="categ_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                            <field name="pos_config_ids" widget="many2many_tags"
+                                   options="{'no_create': True}" placeholder="All points of sale"/>
+                        </group>
+                        <group string="Days">
+                            <field name="date_field" widget="radio"/>
+                            <field name="sequence" groups="base.group_no_one"/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   options="{'no_create': True}"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <div class="text-muted mb-2" invisible="product_tmpl_ids or categ_ids">
+                        No products and no categories: this rule applies to every lot
+                        with a date, unless a more specific rule exists.
+                    </div>
+                    <separator string="Tiers"/>
+                    <field name="tier_ids">
+                        <list editable="bottom" default_order="days_left desc">
+                            <field name="days_left"/>
+                            <field name="action"/>
+                            <field name="discount" invisible="action != 'discount'"
+                                   required="action == 'discount'"/>
+                        </list>
+                    </field>
+                    <div class="text-muted">
+                        A lot uses the tier with the smallest number of days left that is
+                        still greater than or equal to its own. With tiers 7, 2 and 0, a lot
+                        with 5 days left uses the 7 days tier, and an expired lot (negative
+                        days) the 0 day tier.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="pos_expiry_markdown_rule_view_search" model="ir.ui.view">
+        <field name="name">pos.expiry.markdown.rule.search</field>
+        <field name="model">pos.expiry.markdown.rule</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_tmpl_ids"/>
+                <field name="categ_ids"/>
+                <field name="pos_config_ids"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_expiry_markdown_rule" model="ir.actions.act_window">
+        <field name="name">Expiry Markdown Rules</field>
+        <field name="res_model">pos.expiry.markdown.rule</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create an expiry markdown rule</p>
+            <p>
+                Sell lots close to their expiry or best-before date at a discount, applied
+                automatically at the point of sale, and block expired lots.
+            </p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_food_interval_list" model="ir.ui.view">
+        <field name="name">pos.food.interval.list</field>
+        <field name="model">pos.food.interval</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" default_order="unexplained_value desc"
+                  decoration-danger="status == 'critical'" decoration-warning="status == 'warning'"
+                  decoration-muted="status == 'count_error'">
+                <field name="kitchen_id" optional="show"/>
+                <field name="product_id"/>
+                <field name="date_start" optional="hide"/>
+                <field name="date_end"/>
+                <field name="days" optional="hide"/>
+                <field name="opening_qty" optional="hide"/>
+                <field name="received_qty" optional="hide"/>
+                <field name="sent_qty" optional="hide"/>
+                <field name="closing_qty" optional="hide"/>
+                <field name="actual_qty"/>
+                <field name="theoretical_qty"/>
+                <field name="waste_qty"/>
+                <field name="unexplained_qty"/>
+                <field name="uom_id" groups="uom.group_uom"/>
+                <field name="unexplained_pct"/>
+                <field name="unexplained_value" sum="Total"/>
+                <field name="waste_value" sum="Total" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="status" widget="badge" decoration-danger="status == 'critical'"
+                       decoration-warning="status == 'warning'" decoration-success="status == 'ok'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pos_food_interval_form" model="ir.ui.view">
+        <field name="name">pos.food.interval.form</field>
+        <field name="model">pos.food.interval</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0" edit="0">
+                <header>
+                    <button name="action_recompute" type="object" string="Recompute"
+                            groups="pos_food_cost_variance.group_food_cost_manager"/>
+                    <field name="status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="product_id"/></h1>
+                        <field name="kitchen_id"/>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="not note">
+                        <field name="note"/>
+                    </div>
+                    <group>
+                        <group string="Period">
+                            <field name="start_count_id"/>
+                            <field name="end_count_id"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="days"/>
+                        </group>
+                        <group string="Physical Usage">
+                            <field name="opening_qty"/>
+                            <field name="received_qty"/>
+                            <field name="sent_qty"/>
+                            <field name="closing_qty"/>
+                            <field name="actual_qty" class="fw-bold"/>
+                            <field name="uom_id" groups="uom.group_uom"/>
+                        </group>
+                        <group string="Explained">
+                            <field name="theoretical_qty"/>
+                            <field name="direct_qty"/>
+                            <field name="waste_qty"/>
+                        </group>
+                        <group string="Variance">
+                            <field name="unexplained_qty" class="fw-bold"/>
+                            <field name="unexplained_pct"/>
+                            <field name="unit_cost"/>
+                            <field name="theoretical_value"/>
+                            <field name="waste_value"/>
+                            <field name="unexplained_value" class="fw-bold"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Dishes" name="dishes">
+                            <field name="usage_ids">
+                                <list>
+                                    <field name="dish_product_id"/>
+                                    <field name="bom_id" optional="show"/>
+                                    <field name="nested" optional="hide"/>
+                                    <field name="sold_qty"/>
+                                    <field name="line_qty_snapshot" optional="show"/>
+                                    <field name="theoretical_qty" sum="Total"/>
+                                    <field name="uom_id" groups="uom.group_uom"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pos_food_interval_pivot" model="ir.ui.view">
+        <field name="name">pos.food.interval.pivot</field>
+        <field name="model">pos.food.interval</field>
+        <field name="arch" type="xml">
+            <pivot sample="1">
+                <field name="product_id" type="row"/>
+                <field name="date_end" interval="week" type="col"/>
+                <field name="unexplained_value" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_pos_food_interval_graph" model="ir.ui.view">
+        <field name="name">pos.food.interval.graph</field>
+        <field name="model">pos.food.interval</field>
+        <field name="arch" type="xml">
+            <graph type="bar" sample="1">
+                <field name="product_id"/>
+                <field name="unexplained_value" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_pos_food_interval_search" model="ir.ui.view">
+        <field name="name">pos.food.interval.search</field>
+        <field name="model">pos.food.interval</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="kitchen_id"/>
+                <filter name="filter_critical" string="Critical" domain="[('status', '=', 'critical')]"/>
+                <filter name="filter_warning" string="Warning" domain="[('status', '=', 'warning')]"/>
+                <filter name="filter_count_error" string="Probable Count Errors" domain="[('status', '=', 'count_error')]"/>
+                <separator/>
+                <filter name="filter_loss" string="Losses" domain="[('unexplained_qty', '>', 0)]"/>
+                <filter name="filter_date_end" string="Closed" date="date_end"/>
+                <group>
+                    <filter name="group_kitchen" string="Kitchen" context="{'group_by': 'kitchen_id'}"/>
+                    <filter name="group_product" string="Ingredient" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date_end:week'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_food_interval" model="ir.actions.act_window">
+        <field name="name">Variance</field>
+        <field name="res_model">pos.food.interval</field>
+        <field name="view_mode">list,pivot,graph,form</field>
+        <field name="context">{'search_default_filter_date_end': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No variance yet</p>
+            <p>An ingredient gets its first variance line when it is counted for the second time.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_expiry_markdown" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.pos.expiry.markdown</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pos_pricing_section']" position="inside">
+                <setting id="pos_expiry_markdown" string="Near-Expiry Markdown"
+                         help="Discount lots close to their expiry or best-before date automatically, and block expired lots">
+                    <field name="pos_expiry_markdown_enabled"/>
+                    <div class="mt8" invisible="not pos_expiry_markdown_enabled">
+                        <button name="%(pos_expiry_markdown.action_pos_expiry_markdown_rule)d" icon="oi-arrow-right"
+                                type="action" string="Markdown Rules" class="btn-link"/>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>
