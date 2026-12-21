@@ -85,4 +85,4 @@ Support
 -------
 
 AllyRoot Tech
-dev@allyroottech.com
+info@allyroottech.com

@@ -37,4 +37,4 @@ Each salesperson sets "Sales Cover" next to the Out-of-office dates in My
 Preferences. The cover needs access to all sales documents. Without one, the
 sales team leader covers.
 
-Support: dev@allyroottech.com
+Support: info@allyroottech.com

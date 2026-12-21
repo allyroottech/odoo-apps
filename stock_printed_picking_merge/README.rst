@@ -32,4 +32,4 @@ Configuration
 Inventory > Configuration > Settings > Operations: "Add New Lines to Printed
 Transfers" (per company, on after install). Off is the Odoo standard.
 
-Support: dev@allyroottech.com
+Support: info@allyroottech.com

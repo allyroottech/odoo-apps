@@ -41,4 +41,4 @@ Sales > Configuration > Settings > Shipping: "Add Delivered Extras to Sales
 Orders Automatically" (per company, off after install) brings back the Odoo
 standard.
 
-Support: dev@allyroottech.com
+Support: info@allyroottech.com
