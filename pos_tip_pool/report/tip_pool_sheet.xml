@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_tip_pool_sheet">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="pool">
+                <t t-call="web.external_layout">
+                    <t t-set="company" t-value="pool.company_id"/>
+                    <t t-set="currency" t-value="pool.currency_id"/>
+                    <t t-set="show_tipout" t-value="any(pool.member_ids.mapped('tipout_amount'))"/>
+                    <t t-set="show_kept" t-value="any(pool.member_ids.mapped('kept_amount'))"/>
+                    <t t-set="show_service" t-value="any(pool.member_ids.mapped('service_share'))"/>
+                    <t t-set="show_adjustment" t-value="any(pool.member_ids.mapped('adjustment'))"/>
+                    <div class="page">
+                        <h2>Tip Distribution <span t-field="pool.name"/></h2>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <div><strong>Sharing rule:</strong> <span t-field="pool.policy_id"/></div>
+                                <div><strong>Points of sale:</strong> <span t-esc="', '.join(pool.pos_config_ids.mapped('name'))"/></div>
+                                <div><strong>Shared by:</strong> <span t-field="pool.split_method"/></div>
+                            </div>
+                            <div class="col-6">
+                                <div><strong>From:</strong> <span t-field="pool.date_from"/></div>
+                                <div><strong>To:</strong> <span t-field="pool.date_to"/></div>
+                                <div><strong>Status:</strong> <span t-field="pool.state"/></div>
+                                <div t-if="pool.signed_by_id"><strong>Signed off by:</strong>
+                                    <span t-field="pool.signed_by_id"/>, <span t-field="pool.signed_date"/></div>
+                            </div>
+                        </div>
+                        <table class="table table-sm o_main_table mb-3">
+                            <tbody>
+                                <tr><td>Card tips</td><td class="text-end"><span t-field="pool.pos_card_tips"/></td></tr>
+                                <tr><td>Cash tips</td><td class="text-end"><span t-field="pool.pos_cash_tips"/></td></tr>
+                                <tr t-if="pool.manual_tips"><td>Tips added by hand</td><td class="text-end"><span t-field="pool.manual_tips"/></td></tr>
+                                <tr t-if="pool.card_fee"><td>Card fee</td><td class="text-end">- <span t-field="pool.card_fee"/></td></tr>
+                                <tr class="fw-bold"><td>Tips to share</td><td class="text-end"><span t-field="pool.net_tips"/></td></tr>
+                                <tr t-if="pool.service_charge"><td>Service charge</td><td class="text-end"><span t-field="pool.service_charge"/></td></tr>
+                            </tbody>
+                        </table>
+                        <table class="table table-sm o_main_table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Role</th>
+                                    <th class="text-end">Hours</th>
+                                    <th class="text-end">Points</th>
+                                    <th t-if="show_kept" class="text-end">Kept</th>
+                                    <th t-if="show_tipout" class="text-end">Tip-out</th>
+                                    <th class="text-end">Pool share</th>
+                                    <th t-if="show_service" class="text-end">Service charge</th>
+                                    <th t-if="show_adjustment" class="text-end">Adjustment</th>
+                                    <th class="text-end">Total</th>
+                                    <th style="width: 22%;">Signature</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="pool.member_ids" t-as="member">
+                                    <td><span t-field="member.employee_id"/></td>
+                                    <td><span t-field="member.role_id"/></td>
+                                    <td class="text-end"><span t-field="member.hours" t-options="{'widget': 'float_time'}"/></td>
+                                    <td class="text-end"><span t-field="member.points"/></td>
+                                    <td t-if="show_kept" class="text-end"><span t-field="member.kept_amount"/></td>
+                                    <td t-if="show_tipout" class="text-end"><span t-field="member.tipout_amount"/></td>
+                                    <td class="text-end"><span t-field="member.pool_share"/></td>
+                                    <td t-if="show_service" class="text-end"><span t-field="member.service_share"/></td>
+                                    <td t-if="show_adjustment" class="text-end">
+                                        <span t-field="member.adjustment"/>
+                                        <div t-if="member.adjustment_reason" class="small text-muted" t-field="member.adjustment_reason"/>
+                                    </td>
+                                    <td class="text-end fw-bold"><span t-field="member.amount_total"/></td>
+                                    <td style="border-bottom: 1px solid #444;"/>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="2">Total</td>
+                                    <td class="text-end"><span t-field="pool.hours_total" t-options="{'widget': 'float_time'}"/></td>
+                                    <td/>
+                                    <td t-if="show_kept" class="text-end"><span t-field="pool.kept_total"/></td>
+                                    <td t-if="show_tipout" class="text-end"><span t-field="pool.tipout_total"/></td>
+                                    <td class="text-end"><span t-field="pool.shared_total"/></td>
+                                    <td t-if="show_service" class="text-end"><span t-field="pool.service_shared_total"/></td>
+                                    <td t-if="show_adjustment" class="text-end"><span t-field="pool.adjustment_total"/></td>
+                                    <td class="text-end"><span t-field="pool.amount_total"/></td>
+                                    <td/>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <div class="row mt-5">
+                            <div class="col-6">Manager: ____________________________</div>
+                            <div class="col-6">Date: ____________________________</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_tip_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="member">
+                <t t-call="web.external_layout">
+                    <t t-set="company" t-value="member.company_id"/>
+                    <t t-set="pool" t-value="member.pool_id"/>
+                    <div class="page">
+                        <h2>Tip Statement</h2>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <div><strong>Employee:</strong> <span t-field="member.employee_id"/></div>
+                                <div><strong>Role:</strong> <span t-field="member.role_id"/></div>
+                                <div><strong>Hours:</strong> <span t-field="member.hours" t-options="{'widget': 'float_time'}"/></div>
+                                <div><strong>Points:</strong> <span t-field="member.points"/></div>
+                            </div>
+                            <div class="col-6">
+                                <div><strong>Pool:</strong> <span t-field="pool.name"/> (<span t-field="pool.policy_id"/>)</div>
+                                <div><strong>From:</strong> <span t-field="pool.date_from"/></div>
+                                <div><strong>To:</strong> <span t-field="pool.date_to"/></div>
+                                <div><strong>Shared by:</strong> <span t-field="pool.split_method"/></div>
+                            </div>
+                        </div>
+                        <table class="table table-sm o_main_table">
+                            <tbody>
+                                <tr><td>Tips to share in the pool</td><td class="text-end"><span t-field="pool.net_tips"/></td></tr>
+                                <tr><td>People in the pool</td><td class="text-end"><span t-field="pool.member_count"/></td></tr>
+                                <tr><td>Tips from your own orders (after the card fee)</td><td class="text-end"><span t-field="member.brought_amount"/></td></tr>
+                                <tr t-if="member.kept_amount"><td>You keep of your own tips</td><td class="text-end"><span t-field="member.kept_amount"/></td></tr>
+                                <tr t-if="member.tipout_amount"><td>Tip-out to your role</td><td class="text-end"><span t-field="member.tipout_amount"/></td></tr>
+                                <tr t-if="member.in_pool">
+                                    <td>Your pool share (<span t-field="member.share_percent"/> %)</td>
+                                    <td class="text-end"><span t-field="member.pool_share"/></td>
+                                </tr>
+                                <tr t-if="member.service_share"><td>Service charge</td><td class="text-end"><span t-field="member.service_share"/></td></tr>
+                                <tr t-if="member.adjustment">
+                                    <td>Adjustment: <span t-field="member.adjustment_reason"/></td>
+                                    <td class="text-end"><span t-field="member.adjustment"/></td>
+                                </tr>
+                                <tr class="fw-bold"><td>Total</td><td class="text-end"><span t-field="member.amount_total"/></td></tr>
+                            </tbody>
+                        </table>
+                        <p t-if="pool.signed_by_id" class="text-muted">
+                            Signed off by <span t-field="pool.signed_by_id"/> on <span t-field="pool.signed_date"/>.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

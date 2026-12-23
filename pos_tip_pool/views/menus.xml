@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_tip_root" name="Tips" web_icon="pos_tip_pool,static/description/icon.png" sequence="95"/>
+    <menuitem id="menu_my_tips" name="My Tips" parent="menu_tip_root" action="action_my_tips" sequence="10"/>
+    <menuitem id="menu_tip_pools" name="Tip Pools" parent="menu_tip_root" action="action_tip_pool" sequence="20"
+              groups="point_of_sale.group_pos_user"/>
+    <menuitem id="menu_tip_reporting" name="Reporting" parent="menu_tip_root" sequence="30"
+              groups="point_of_sale.group_pos_user">
+        <menuitem id="menu_tip_analysis" name="Tips Analysis" action="action_tip_analysis" sequence="10"/>
+    </menuitem>
+    <menuitem id="menu_tip_config" name="Configuration" parent="menu_tip_root" sequence="90"
+              groups="point_of_sale.group_pos_manager">
+        <menuitem id="menu_tip_policy" name="Sharing Rules" action="action_tip_policy" sequence="10"/>
+        <menuitem id="menu_tip_role" name="Tip Roles" action="action_tip_role" sequence="20"/>
+    </menuitem>
+    <menuitem id="menu_pos_tip_pools" name="Tip Pools" parent="point_of_sale.menu_point_of_sale"
+              action="action_tip_pool" sequence="50" groups="point_of_sale.group_pos_user"/>
+</odoo>
