@@ -70,6 +70,6 @@ Sell short-dated stock instead of throwing it away, without stickers.
     'auto_install': False,
     'license': 'LGPL-3',
     'images': ['static/description/banner.gif'],
-    'price': 15.0,
+    'price': 8.0,
     'currency': 'USD',
 }
