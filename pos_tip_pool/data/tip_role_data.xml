@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="decimal_tip_points" model="decimal.precision">
+            <field name="name">Tip Points</field>
+            <field name="digits">2</field>
+        </record>
+        <record id="decimal_tip_percentage" model="decimal.precision">
+            <field name="name">Tip Percentage</field>
+            <field name="digits">2</field>
+        </record>
+
+        <!-- Starting roles: rename, re-weight or archive them. -->
+        <record id="tip_role_server" model="tip.role">
+            <field name="name">Server</field>
+            <field name="sequence">10</field>
+            <field name="points">10</field>
+        </record>
+        <record id="tip_role_bartender" model="tip.role">
+            <field name="name">Bartender</field>
+            <field name="sequence">20</field>
+            <field name="points">8</field>
+        </record>
+        <record id="tip_role_runner" model="tip.role">
+            <field name="name">Runner</field>
+            <field name="sequence">30</field>
+            <field name="points">5</field>
+        </record>
+        <record id="tip_role_kitchen" model="tip.role">
+            <field name="name">Kitchen</field>
+            <field name="sequence">40</field>
+            <field name="points">5</field>
+        </record>
+        <record id="tip_role_manager" model="tip.role">
+            <field name="name">Manager</field>
+            <field name="sequence">50</field>
+            <field name="points">0</field>
+        </record>
+    </data>
+</odoo>
