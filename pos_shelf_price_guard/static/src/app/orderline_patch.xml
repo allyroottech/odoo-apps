@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_shelf_price_guard.Orderline" t-inherit="point_of_sale.Orderline" t-inherit-mode="extension">
+        <xpath expr="//ul[hasclass('info-list')]/t[@t-slot='default']" position="before">
+            <li t-if="line.shelfActionLabel" class="o_shelf_action text-success">
+                <i class="fa fa-check pe-1" role="img" aria-label="Shelf price" title="Shelf price"/>
+                <em t-esc="line.shelfActionLabel"/>
+            </li>
+        </xpath>
+    </t>
+</templates>

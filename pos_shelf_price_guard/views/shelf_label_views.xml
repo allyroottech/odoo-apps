@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="shelf_label_view_list" model="ir.ui.view">
+        <field name="name">shelf.label.list</field>
+        <field name="model">shelf.label</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" decoration-danger="state == 'to_print' and difference &gt; 0"
+                  decoration-muted="state == 'remove'" default_order="shelf, product_id">
+                <header>
+                    <button name="action_print" type="object" string="Print" class="btn-primary"/>
+                    <button name="action_print_tomorrow" type="object" string="Print for Tomorrow"/>
+                    <button name="action_mark_on_shelf" type="object" string="Mark as On Shelf"
+                            confirm="The selected labels will be recorded as showing today's prices, without printing."/>
+                    <button name="action_done_removing" type="object" string="Done Removing"/>
+                </header>
+                <field name="shop_id" optional="hide" readonly="1"/>
+                <field name="shelf"/>
+                <field name="product_id" readonly="1"/>
+                <field name="categ_id" optional="hide"/>
+                <field name="facings"/>
+                <field name="printed_price" readonly="1"/>
+                <field name="current_price" readonly="1"/>
+                <field name="difference" readonly="1" optional="show"/>
+                <field name="current_promo_tag" readonly="1" optional="hide"/>
+                <field name="current_mrp" readonly="1" optional="hide"/>
+                <field name="above_mrp" readonly="1" optional="hide"/>
+                <field name="next_price" readonly="1" optional="hide"/>
+                <field name="next_reason" readonly="1" optional="hide"/>
+                <field name="reason" readonly="1"/>
+                <field name="state" readonly="1" widget="badge"
+                       decoration-success="state == 'ok'" decoration-warning="state == 'to_print'"
+                       decoration-danger="state == 'remove'"/>
+                <field name="stale_since" readonly="1" optional="hide"/>
+                <field name="printed_date" readonly="1" optional="hide"/>
+                <field name="last_audit_result" readonly="1" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="shelf_label_view_form" model="ir.ui.view">
+        <field name="name">shelf.label.form</field>
+        <field name="model">shelf.label</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_print" type="object" string="Print" class="btn-primary" invisible="state == 'remove'"/>
+                    <button name="action_print_tomorrow" type="object" string="Print for Tomorrow" invisible="not next_date or advance_date"/>
+                    <button name="action_done_removing" type="object" string="Done Removing" invisible="state != 'remove'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="product_id" readonly="1"/></h1>
+                        <field name="reason" readonly="1" invisible="not reason"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="shop_id" readonly="1"/>
+                            <field name="shelf"/>
+                            <field name="facings"/>
+                            <field name="stale_since" invisible="not stale_since"/>
+                        </group>
+                        <group>
+                            <field name="last_audit_date" invisible="not last_audit_date"/>
+                            <field name="last_audit_result" invisible="not last_audit_date"/>
+                            <field name="checked_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="On the Shelf">
+                            <field name="printed_date"/>
+                            <field name="printed_by_id"/>
+                            <field name="printed_name" string="Name"/>
+                            <field name="printed_price" string="Price"/>
+                            <field name="printed_regular_price" string="Regular Price" invisible="not printed_promo_pct"/>
+                            <field name="printed_promo_tag" string="Promotion" invisible="not printed_promo_tag"/>
+                            <field name="printed_tiers" string="Quantity Prices" invisible="not printed_tiers"/>
+                            <field name="printed_unit_price" string="Unit Price" invisible="not printed_unit_price"/>
+                            <field name="printed_mrp" string="MRP" invisible="not printed_mrp"/>
+                            <field name="printed_barcode" string="Barcode"/>
+                            <field name="printed_promo_pct" invisible="1"/>
+                        </group>
+                        <group string="At the Till Now">
+                            <field name="current_name"/>
+                            <field name="current_price"/>
+                            <field name="current_regular_price" invisible="not current_promo_pct"/>
+                            <field name="current_promo_pct" invisible="not current_promo_pct"/>
+                            <field name="current_promo_tag" invisible="not current_promo_tag"/>
+                            <field name="current_tiers" invisible="not current_tiers"/>
+                            <field name="current_unit_price" invisible="not current_unit_price"/>
+                            <field name="current_unit_label" invisible="not current_unit_price"/>
+                            <field name="current_mrp" invisible="not current_mrp"/>
+                            <field name="above_mrp" invisible="not current_mrp"/>
+                            <field name="current_barcode"/>
+                        </group>
+                    </group>
+                    <group string="Next Opening" invisible="not next_date">
+                        <group>
+                            <field name="next_date"/>
+                            <field name="next_price"/>
+                            <field name="next_reason"/>
+                            <field name="advance_date" invisible="not advance_date"/>
+                        </group>
+                    </group>
+                    <field name="currency_id" invisible="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="shelf_label_view_search" model="ir.ui.view">
+        <field name="name">shelf.label.search</field>
+        <field name="model">shelf.label</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="shelf"/>
+                <field name="shop_id"/>
+                <field name="categ_id"/>
+                <filter name="to_print" string="To Print" domain="[('state', '=', 'to_print')]"/>
+                <filter name="tomorrow" string="Changes Tomorrow" domain="[('next_date', '!=', False), ('advance_date', '=', False)]"/>
+                <filter name="to_remove" string="To Remove" domain="[('state', '=', 'remove')]"/>
+                <filter name="on_shelf" string="On Shelf" domain="[('state', '=', 'ok')]"/>
+                <separator/>
+                <filter name="shelf_below_till" string="Shelf Below Till" domain="[('state', '=', 'to_print'), ('difference', '&gt;', 0)]"
+                        help="The till charges more than the label on the shelf"/>
+                <filter name="above_mrp" string="Above MRP" domain="[('above_mrp', '=', True)]"/>
+                <filter name="no_shelf" string="No Shelf Set" domain="[('shelf', '=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_shop" string="Label Shop" context="{'group_by': 'shop_id'}"/>
+                    <filter name="group_reason" string="Reason" context="{'group_by': 'reason'}"/>
+                    <filter name="group_categ" string="Product Category" context="{'group_by': 'categ_id'}"/>
+                    <filter name="group_shelf" string="Shelf" context="{'group_by': 'shelf'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_shelf_label" model="ir.actions.act_window">
+        <field name="name">Shelf Labels</field>
+        <field name="res_model">shelf.label</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="shelf_label_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No label yet</p>
+            <p>Labels appear here once a label shop exists: one per product sold in its tills.</p>
+        </field>
+    </record>
+    <record id="action_shelf_label_to_print" model="ir.actions.act_window">
+        <field name="name">Labels to Print</field>
+        <field name="res_model">shelf.label</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="shelf_label_view_search"/>
+        <field name="context">{'search_default_to_print': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Every shelf label is up to date</p>
+            <p>When a price, a promotion, a quantity price, an MRP, a name or a barcode changes,
+               the label shows up here to be printed.</p>
+        </field>
+    </record>
+    <!-- Tomorrow's Labels: the price and reason at the next opening are shown. -->
+    <record id="shelf_label_view_list_tomorrow" model="ir.ui.view">
+        <field name="name">shelf.label.list.tomorrow</field>
+        <field name="model">shelf.label</field>
+        <field name="inherit_id" ref="shelf_label_view_list"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <field name="next_price" position="attributes">
+                <attribute name="optional">show</attribute>
+            </field>
+            <field name="next_reason" position="attributes">
+                <attribute name="optional">show</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="action_shelf_label_tomorrow" model="ir.actions.act_window">
+        <field name="name">Tomorrow's Labels</field>
+        <field name="res_model">shelf.label</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="shelf_label_view_list_tomorrow"/>
+        <field name="search_view_id" ref="shelf_label_view_search"/>
+        <field name="context">{'search_default_tomorrow': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No price changes at the next opening</p>
+            <p>Prices and promotions starting or ending before tomorrow's opening show up here,
+               to be printed the evening before and hung at opening.</p>
+        </field>
+    </record>
+    <record id="action_shelf_label_remove" model="ir.actions.act_window">
+        <field name="name">Labels to Remove</field>
+        <field name="res_model">shelf.label</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="shelf_label_view_search"/>
+        <field name="context">{'search_default_to_remove': 1}</field>
+    </record>
+</odoo>

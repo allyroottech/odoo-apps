@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <!-- Warnings on the order being rung up only (not on receipts or past orders). -->
+    <t t-name="pos_shelf_price_guard.OrderSummary" t-inherit="point_of_sale.OrderSummary" t-inherit-mode="extension">
+        <xpath expr="//Orderline" position="inside">
+            <t t-set="shelfInfo" t-value="pos.getShelfLineInfo(line)"/>
+            <li t-if="shelfInfo and shelfInfo.overcharge" class="o_shelf_overcharge text-danger fw-bold"
+                t-on-click.stop="() => pos.openShelfPriceDialog(line)">
+                <i class="fa fa-tag pe-1" role="img" aria-label="Shelf price" title="Shelf price"/>
+                Shelf label shows <t t-esc="env.utils.formatCurrency(shelfInfo.shelf)"/>
+            </li>
+            <li t-if="shelfInfo and shelfInfo.aboveMrp" class="o_shelf_above_mrp text-danger fw-bold"
+                t-on-click.stop="() => pos.openShelfPriceDialog(line)">
+                <i class="fa fa-exclamation-triangle pe-1" role="img" aria-label="MRP" title="MRP"/>
+                Above the MRP (<t t-esc="env.utils.formatCurrency(shelfInfo.mrp)"/>)
+            </li>
+        </xpath>
+    </t>
+</templates>

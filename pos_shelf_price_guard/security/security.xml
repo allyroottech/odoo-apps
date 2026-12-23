@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="rule_shelf_label_shop_company" model="ir.rule">
+            <field name="name">Label shop: multi-company</field>
+            <field name="model_id" ref="model_shelf_label_shop"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_shelf_label_company" model="ir.rule">
+            <field name="name">Shelf label: multi-company</field>
+            <field name="model_id" ref="model_shelf_label"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_shelf_audit_company" model="ir.rule">
+            <field name="name">Shelf audit: multi-company</field>
+            <field name="model_id" ref="model_shelf_audit"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_shelf_audit_line_company" model="ir.rule">
+            <field name="name">Shelf audit line: multi-company</field>
+            <field name="model_id" ref="model_shelf_audit_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_shelf_price_event_company" model="ir.rule">
+            <field name="name">Shelf price event: multi-company</field>
+            <field name="model_id" ref="model_shelf_price_event"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_shelf_unit_price_company" model="ir.rule">
+            <field name="name">Unit price on labels: multi-company</field>
+            <field name="model_id" ref="model_shelf_unit_price"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>

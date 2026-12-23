@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="shelf_audit_view_list" model="ir.ui.view">
+        <field name="name">shelf.audit.list</field>
+        <field name="model">shelf.audit</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'done' and passed" decoration-danger="state == 'done' and not passed">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="shop_id"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="mode"/>
+                <field name="checked_count" sum="Total"/>
+                <field name="wrong_count" sum="Total"/>
+                <field name="missing_count" sum="Total"/>
+                <field name="accuracy" string="Accuracy (%)"/>
+                <field name="passed" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'in_progress'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="shelf_audit_view_form" model="ir.ui.view">
+        <field name="name">shelf.audit.form</field>
+        <field name="model">shelf.audit</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open_scanner" type="object" string="Scan Labels" class="btn-primary"
+                            invisible="not id or state != 'in_progress'"/>
+                    <button name="action_done" type="object" string="Finish Audit"
+                            invisible="not id or state != 'in_progress'"/>
+                    <button name="action_print_report" type="object" string="Print Report" invisible="not id"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="shop_id" readonly="id" options="{'no_create': True}"/>
+                            <field name="mode" readonly="id"/>
+                            <field name="sample_size" invisible="mode != 'sample'" readonly="id"/>
+                            <field name="shelf_filter" invisible="mode != 'shelf'" required="mode == 'shelf'" readonly="id"/>
+                            <field name="user_id" readonly="state == 'done'"/>
+                            <field name="date"/>
+                            <field name="date_done" invisible="not date_done"/>
+                        </group>
+                        <group>
+                            <field name="checked_count"/>
+                            <field name="todo_count" invisible="mode == 'free'"/>
+                            <field name="correct_count"/>
+                            <field name="wrong_count"/>
+                            <field name="overcharge_count"/>
+                            <field name="missing_count"/>
+                            <label for="accuracy"/>
+                            <div>
+                                <field name="accuracy" class="oe_inline"/> %
+                                <span class="text-muted">(target <field name="target" class="oe_inline o_input_5ch" readonly="state == 'done'"/> %)</span>
+                            </div>
+                            <field name="passed" invisible="not checked_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Labels" name="lines">
+                            <field name="line_ids" readonly="1">
+                                <list decoration-danger="result in ('wrong', 'missing')" decoration-success="result == 'correct'"
+                                      decoration-muted="result == 'todo'">
+                                    <field name="shelf"/>
+                                    <field name="product_id"/>
+                                    <field name="expected_price" invisible="result == 'todo'"/>
+                                    <field name="seen_price" invisible="result != 'wrong'"/>
+                                    <field name="difference" optional="show" invisible="result != 'wrong'"/>
+                                    <field name="result"/>
+                                    <field name="overcharge" optional="hide"/>
+                                    <field name="checked_by_id" optional="hide"/>
+                                    <field name="checked_date" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Note" name="note">
+                            <field name="note" placeholder="Anything the auditor noticed..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="shelf_audit_view_search" model="ir.ui.view">
+        <field name="name">shelf.audit.search</field>
+        <field name="model">shelf.audit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="shop_id"/>
+                <field name="user_id"/>
+                <filter name="in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <filter name="not_passed" string="Not Passed" domain="[('state', '=', 'done'), ('passed', '=', False)]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_shop" string="Label Shop" context="{'group_by': 'shop_id'}"/>
+                    <filter name="group_user" string="Audited By" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_shelf_audit" model="ir.actions.act_window">
+        <field name="name">Shelf Audits</field>
+        <field name="res_model">shelf.audit</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="shelf_audit_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Start a shelf audit</p>
+            <p>Walk the shelves with a phone or a scanner: scan each label and say whether it shows
+               the till price. Odoo scores the accuracy and puts wrong labels on the list to print.</p>
+        </field>
+    </record>
+
+    <record id="shelf_audit_line_view_pivot" model="ir.ui.view">
+        <field name="name">shelf.audit.line.pivot</field>
+        <field name="model">shelf.audit.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Shelf Accuracy" sample="1">
+                <field name="shop_id" type="row"/>
+                <field name="checked_date" interval="week" type="col"/>
+                <field name="result" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="shelf_audit_line_view_graph" model="ir.ui.view">
+        <field name="name">shelf.audit.line.graph</field>
+        <field name="model">shelf.audit.line</field>
+        <field name="arch" type="xml">
+            <graph string="Shelf Accuracy" type="bar" stacked="1" sample="1">
+                <field name="checked_date" interval="week"/>
+                <field name="result"/>
+            </graph>
+        </field>
+    </record>
+    <record id="shelf_audit_line_view_list" model="ir.ui.view">
+        <field name="name">shelf.audit.line.list</field>
+        <field name="model">shelf.audit.line</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="audit_id"/>
+                <field name="shop_id"/>
+                <field name="shelf"/>
+                <field name="product_id"/>
+                <field name="expected_price"/>
+                <field name="seen_price"/>
+                <field name="result"/>
+                <field name="checked_date"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="shelf_audit_line_view_search" model="ir.ui.view">
+        <field name="name">shelf.audit.line.search</field>
+        <field name="model">shelf.audit.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="shop_id"/>
+                <filter name="checked" string="Checked" domain="[('result', '!=', 'todo')]"/>
+                <filter name="wrong" string="Wrong or Missing" domain="[('result', 'in', ('wrong', 'missing'))]"/>
+                <filter name="overcharge" string="Shelf Below Till" domain="[('overcharge', '=', True)]"/>
+                <separator/>
+                <filter name="checked_date" string="Checked On" date="checked_date"/>
+                <group>
+                    <filter name="group_shop" string="Label Shop" context="{'group_by': 'shop_id'}"/>
+                    <filter name="group_result" string="Result" context="{'group_by': 'result'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_shelf_audit_line_analysis" model="ir.actions.act_window">
+        <field name="name">Shelf Accuracy</field>
+        <field name="res_model">shelf.audit.line</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="search_view_id" ref="shelf_audit_line_view_search"/>
+        <field name="context">{'search_default_checked': 1}</field>
+    </record>
+</odoo>

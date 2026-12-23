@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_shelf_label_shop_user,shelf.label.shop user,model_shelf_label_shop,point_of_sale.group_pos_user,1,0,0,0
+access_shelf_label_shop_manager,shelf.label.shop manager,model_shelf_label_shop,point_of_sale.group_pos_manager,1,1,1,1
+access_shelf_label_user,shelf.label user,model_shelf_label,point_of_sale.group_pos_user,1,1,0,0
+access_shelf_label_manager,shelf.label manager,model_shelf_label,point_of_sale.group_pos_manager,1,1,1,1
+access_shelf_audit_user,shelf.audit user,model_shelf_audit,point_of_sale.group_pos_user,1,1,1,0
+access_shelf_audit_manager,shelf.audit manager,model_shelf_audit,point_of_sale.group_pos_manager,1,1,1,1
+access_shelf_audit_line_user,shelf.audit.line user,model_shelf_audit_line,point_of_sale.group_pos_user,1,1,1,0
+access_shelf_audit_line_manager,shelf.audit.line manager,model_shelf_audit_line,point_of_sale.group_pos_manager,1,1,1,1
+access_shelf_price_event_manager,shelf.price.event manager,model_shelf_price_event,point_of_sale.group_pos_manager,1,1,0,1
+access_shelf_label_print_user,shelf.label.print user,model_shelf_label_print,point_of_sale.group_pos_user,1,1,1,0
+access_shelf_unit_price_user,shelf.unit.price user,model_shelf_unit_price,point_of_sale.group_pos_user,1,0,0,0
+access_shelf_unit_price_manager,shelf.unit.price manager,model_shelf_unit_price,point_of_sale.group_pos_manager,1,1,1,1
