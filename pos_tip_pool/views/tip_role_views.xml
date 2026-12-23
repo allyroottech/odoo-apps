@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tip_role_list" model="ir.ui.view">
+        <field name="name">tip.role.list</field>
+        <field name="model">tip.role</field>
+        <field name="arch" type="xml">
+            <list string="Tip Roles" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="points"/>
+                <field name="keep_percent"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="employee_count" string="Employees"/>
+                <button name="action_view_employees" type="object" string="Employees" icon="group"
+                        groups="hr.group_hr_user"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tip_role_search" model="ir.ui.view">
+        <field name="name">tip.role.search</field>
+        <field name="model">tip.role</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tip_role" model="ir.actions.act_window">
+        <field name="name">Tip Roles</field>
+        <field name="res_model">tip.role</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add the jobs that share the tips</p>
+            <p>Give each role its points, and the part of their own tips people in it keep.
+               Then set the role on each employee.</p>
+        </field>
+    </record>
+</odoo>

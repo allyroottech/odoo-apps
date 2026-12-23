@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tip_pool_list" model="ir.ui.view">
+        <field name="name">tip.pool.list</field>
+        <field name="model">tip.pool</field>
+        <field name="arch" type="xml">
+            <list string="Tip Pools" decoration-muted="state == 'cancel'" decoration-info="state == 'computed'">
+                <field name="name"/>
+                <field name="policy_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="gross_tips" sum="Total"/>
+                <field name="service_charge" sum="Total" optional="hide"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="member_count" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-info="state == 'computed'"
+                       decoration-warning="state == 'signed'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tip_pool_form" model="ir.ui.view">
+        <field name="name">tip.pool.form</field>
+        <field name="model">tip.pool</field>
+        <field name="arch" type="xml">
+            <form string="Tip Pool">
+                <header>
+                    <button name="action_compute" type="object" string="Compute" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_compute" type="object" string="Compute Again"
+                            invisible="state != 'computed'"/>
+                    <button name="action_sign_off" type="object" string="Sign Off" class="btn-primary"
+                            invisible="state != 'computed'" groups="point_of_sale.group_pos_manager"
+                            confirm="Once signed off, the pool cannot be changed. Sign it off?"/>
+                    <button name="action_payout" type="object" string="Pay Out" class="btn-primary"
+                            invisible="state != 'signed'" groups="point_of_sale.group_pos_manager"/>
+                    <button name="%(pos_tip_pool.action_report_tip_pool_sheet)d" type="action"
+                            string="Print Sheet" invisible="state in ('draft', 'cancel')"/>
+                    <button name="action_print_statements" type="object" string="Print Statements"
+                            invisible="state not in ('signed', 'done')"/>
+                    <button name="action_reopen" type="object" string="Reopen"
+                            invisible="state not in ('signed', 'done')" groups="point_of_sale.group_pos_manager"
+                            confirm="Reopening deletes what the payout made while it is still a draft: journal entries or tips on payslips. Reopen the pool?"/>
+                    <button name="action_draft" type="object" string="Back to Draft"
+                            invisible="state not in ('computed', 'cancel')"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ('draft', 'computed')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,computed,signed,done"/>
+                </header>
+                <sheet>
+                    <div name="button_box" class="oe_button_box">
+                        <button name="action_view_orders" type="object" class="oe_stat_button" icon="shopping_basket"
+                                invisible="not order_count">
+                            <field name="order_count" widget="statinfo" string="Orders"/>
+                        </button>
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="book"
+                                invisible="not move_count" groups="account.group_account_invoice,account.group_account_readonly">
+                            <field name="move_count" widget="statinfo" string="Payout Entries"/>
+                        </button>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not open_order_count or state != 'computed'">
+                        <field name="open_order_count" class="fw-bold"/> orders of this period belong to sessions that are
+                        still open. Their tips are not in the pool: close the sessions and compute again.
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="not skipped_order_count or state in ('draft', 'cancel')">
+                        <field name="skipped_order_count" class="fw-bold"/> orders of this period are already in another
+                        pool and are left out, so no tip is paid twice.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not warning_count or state != 'computed'">
+                        <field name="warning_count" class="fw-bold"/> people need a check: see the Check column below.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="policy_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="pos_config_ids" widget="many2many_tags" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="split_method" readonly="state not in ('draft', 'computed')"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="period_type" readonly="state != 'draft'"/>
+                            <field name="period_date" invisible="period_type == 'custom'" readonly="state != 'draft'"/>
+                            <field name="date_from" readonly="state != 'draft' or period_type != 'custom'"/>
+                            <field name="date_to" readonly="state != 'draft' or period_type != 'custom'"/>
+                            <field name="computed_date" invisible="not computed_date"/>
+                            <field name="signed_by_id" invisible="not signed_by_id"/>
+                            <field name="signed_date" invisible="not signed_by_id"/>
+                        </group>
+                    </group>
+                    <group invisible="state == 'draft'">
+                        <group string="Tips">
+                            <field name="pos_card_tips"/>
+                            <field name="pos_cash_tips"/>
+                            <field name="manual_tips"/>
+                            <field name="card_fee" invisible="not card_fee"/>
+                            <field name="net_tips" class="fw-bold"/>
+                            <field name="service_charge" invisible="not service_charge"/>
+                            <field name="sales_total"/>
+                        </group>
+                        <group string="Shared">
+                            <field name="kept_total" invisible="not kept_total"/>
+                            <field name="tipout_total" invisible="not tipout_total"/>
+                            <field name="shared_total"/>
+                            <field name="service_shared_total" invisible="not service_shared_total"/>
+                            <field name="adjustment_total" invisible="not adjustment_total"
+                                   decoration-danger="adjustment_total != 0"/>
+                            <field name="amount_total" class="fw-bold"/>
+                            <field name="hours_total" widget="float_time"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Staff" name="staff" invisible="state == 'draft'">
+                            <field name="member_ids" readonly="state not in ('draft', 'computed')"
+                                   context="{'default_pool_id': id}">
+                                <list editable="bottom" decoration-warning="warning">
+                                    <field name="employee_id" readonly="id" options="{'no_create': True}"/>
+                                    <field name="role_id" options="{'no_create': True}"/>
+                                    <field name="points" optional="show"/>
+                                    <field name="attendance_hours" widget="float_time" optional="hide"/>
+                                    <field name="hours" widget="float_time"/>
+                                    <field name="brought_amount" optional="show"/>
+                                    <field name="kept_amount" optional="show" sum="Total"/>
+                                    <field name="tipout_amount" optional="show" sum="Total"/>
+                                    <field name="share_percent" optional="show"/>
+                                    <field name="pool_share" sum="Total"/>
+                                    <field name="service_share" optional="hide" sum="Total"/>
+                                    <field name="adjustment" sum="Total"/>
+                                    <field name="adjustment_reason" required="adjustment"/>
+                                    <field name="amount_total" sum="Total" class="fw-bold"/>
+                                    <field name="warning" string="Check" decoration-warning="warning"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="in_pool" column_invisible="1"/>
+                                    <button name="action_print_statement" type="object" icon="print"
+                                            title="Print statement" invisible="parent.state not in ('signed', 'done')"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Tips" name="tips">
+                            <field name="source_ids" readonly="state not in ('draft', 'computed')">
+                                <list editable="bottom" default_order="date, id">
+                                    <field name="date"/>
+                                    <field name="origin" optional="show"/>
+                                    <field name="kind" readonly="origin == 'pos'"/>
+                                    <field name="name" readonly="origin == 'pos'"/>
+                                    <field name="pos_order_id" optional="show"/>
+                                    <field name="employee_id" readonly="origin == 'pos'" options="{'no_create': True}"/>
+                                    <field name="amount" readonly="origin == 'pos'" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Anything the team should know about this pool."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tip_pool_search" model="ir.ui.view">
+        <field name="name">tip.pool.search</field>
+        <field name="model">tip.pool</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="policy_id"/>
+                <field name="member_ids" string="Employee" filter_domain="[('member_ids.employee_id', 'ilike', self)]"/>
+                <filter name="to_sign" string="To Sign Off" domain="[('state', '=', 'computed')]"/>
+                <filter name="signed" string="Signed Off" domain="[('state', '=', 'signed')]"/>
+                <filter name="paid" string="Paid Out" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="date_from" string="Period" date="date_from"/>
+                <group>
+                    <filter name="group_policy" string="Sharing Rule" context="{'group_by': 'policy_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date_from:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tip_pool" model="ir.actions.act_window">
+        <field name="name">Tip Pools</field>
+        <field name="res_model">tip.pool</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Share the tips of a shift, a day or a week</p>
+            <p>Pick a sharing rule and the period, then Compute: the tips of the closed sessions, the
+               hours from Attendances and the roles give each person's share.</p>
+        </field>
+    </record>
+</odoo>

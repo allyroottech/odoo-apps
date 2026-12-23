@@ -1,0 +1,17 @@
+id,name,model_id,group_id/id,operation,domain
+access_tip_role_user,tip.role user,tip.role,base.group_user,r,
+access_tip_role_pos_manager,tip.role manager,tip.role,point_of_sale.group_pos_manager,crud,
+rule_tip_role_company,Tip role: multi-company,tip.role,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_tip_policy_pos_user,tip.policy pos user,tip.policy,point_of_sale.group_pos_user,r,
+access_tip_policy_pos_manager,tip.policy manager,tip.policy,point_of_sale.group_pos_manager,crud,
+rule_tip_policy_company,Tip sharing rule: multi-company,tip.policy,,crud,"[('company_id', 'in', company_ids)]"
+access_tip_policy_tipout_pos_user,tip.policy.tipout pos user,tip.policy.tipout,point_of_sale.group_pos_user,r,
+access_tip_policy_tipout_pos_manager,tip.policy.tipout manager,tip.policy.tipout,point_of_sale.group_pos_manager,crud,
+access_tip_pool_own,tip.pool own signed-off,tip.pool,base.group_user,r,"[('member_ids.employee_id.user_id', '=', user.id), ('state', 'in', ('signed', 'done'))]"
+access_tip_pool_pos_user,tip.pool pos user,tip.pool,point_of_sale.group_pos_user,crud,
+rule_tip_pool_company,Tip pool: multi-company,tip.pool,,crud,"[('company_id', 'in', company_ids)]"
+access_tip_pool_source_pos_user,tip.pool.source pos user,tip.pool.source,point_of_sale.group_pos_user,crud,
+rule_tip_pool_source_company,Tip pool tip: multi-company,tip.pool.source,,crud,"[('company_id', 'in', company_ids)]"
+access_tip_pool_member_own,tip.pool.member own signed-off,tip.pool.member,base.group_user,r,"[('employee_id.user_id', '=', user.id), ('pool_id.state', 'in', ('signed', 'done'))]"
+access_tip_pool_member_pos_user,tip.pool.member pos user,tip.pool.member,point_of_sale.group_pos_user,crud,
+rule_tip_pool_member_company,Tip share: multi-company,tip.pool.member,,crud,"[('company_id', 'in', company_ids)]"

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tip_policy_list" model="ir.ui.view">
+        <field name="name">tip.policy.list</field>
+        <field name="model">tip.policy</field>
+        <field name="arch" type="xml">
+            <list string="Sharing Rules">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="pos_config_ids" widget="many2many_tags"/>
+                <field name="split_method"/>
+                <field name="card_fee_percent" optional="show"/>
+                <field name="payout_mode" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tip_policy_form" model="ir.ui.view">
+        <field name="name">tip.policy.form</field>
+        <field name="model">tip.policy</field>
+        <field name="arch" type="xml">
+            <form string="Sharing Rule">
+                <sheet>
+                    <div name="button_box" class="oe_button_box">
+                        <button name="action_view_pools" type="object" class="oe_stat_button" icon="payments">
+                            <field name="pool_count" widget="statinfo" string="Pools"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Dining Room"/></h1>
+                    </div>
+                    <group>
+                        <group string="Tips">
+                            <field name="pos_config_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="card_fee_percent"/>
+                            <field name="service_product_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="service_mode" invisible="not service_product_ids"/>
+                            <field name="service_split_method"
+                                   invisible="not service_product_ids or service_mode != 'separate'"/>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Sharing">
+                            <field name="split_method"/>
+                            <field name="employee_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="excluded_role_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="use_keep_own"/>
+                        </group>
+                    </group>
+                    <separator string="Tip-Outs"/>
+                    <field name="tipout_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="role_id" options="{'no_create': True}"/>
+                            <field name="percent"/>
+                            <field name="base"/>
+                            <field name="also_in_pool"/>
+                        </list>
+                    </field>
+                    <group string="Payout">
+                        <group>
+                            <field name="payout_mode"/>
+                            <field name="payable_account_id" options="{'no_create': True}"
+                                   invisible="payout_mode != 'journal'"/>
+                            <field name="payout_journal_id" options="{'no_create': True}"
+                                   invisible="payout_mode != 'journal'"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tip_policy_search" model="ir.ui.view">
+        <field name="name">tip.policy.search</field>
+        <field name="model">tip.policy</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="pos_config_ids"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tip_policy" model="ir.actions.act_window">
+        <field name="name">Sharing Rules</field>
+        <field name="res_model">tip.policy</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Set how the tips of your tills are shared</p>
+            <p>Choose the points of sale, how the pool is split, the tip-outs and how it is paid out.</p>
+        </field>
+    </record>
+</odoo>
