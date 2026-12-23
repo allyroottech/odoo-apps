@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_shelf_price_guard.Orderline" t-inherit="point_of_sale.Orderline" t-inherit-mode="extension">
+        <xpath expr="//ul[hasclass('info-list')]/t[@t-slot='default']" position="before">
+            <t t-set="shelfInfo" t-value="shelfPriceInfo"/>
+            <li t-if="shelfInfo and shelfInfo.overcharge" class="o_shelf_overcharge text-danger fw-bold"
+                t-on-click.stop="onClickShelfPrice">
+                <i class="fa fa-tag pe-1" role="img" aria-label="Shelf price" title="Shelf price"/>
+                Shelf label shows <t t-esc="shelfInfo.shelfText"/>
+            </li>
+            <li t-if="shelfInfo and shelfInfo.aboveMrp" class="o_shelf_above_mrp text-danger fw-bold"
+                t-on-click.stop="onClickShelfPrice">
+                <i class="fa fa-exclamation-triangle pe-1" role="img" aria-label="MRP" title="MRP"/>
+                Above the MRP (<t t-esc="shelfInfo.mrpText"/>)
+            </li>
+            <li t-if="shelfActionLabel" class="o_shelf_action text-success">
+                <i class="fa fa-check pe-1" role="img" aria-label="Shelf price" title="Shelf price"/>
+                <em t-esc="shelfActionLabel"/>
+            </li>
+        </xpath>
+    </t>
+</templates>

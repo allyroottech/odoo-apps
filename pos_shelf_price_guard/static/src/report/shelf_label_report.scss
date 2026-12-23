@@ -1,0 +1,5 @@
+// Labels are sized to the paper: undo the side padding of Odoo's report body.
+.o_shelf_labels {
+    margin-left: -$container-padding-x;
+    margin-right: -$container-padding-x;
+}

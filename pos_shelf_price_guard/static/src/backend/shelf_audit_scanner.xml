@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pos_shelf_price_guard.ShelfAuditScanner">
+        <div class="o_shelf_audit_scanner o_action h-100 overflow-auto bg-view p-3">
+            <t t-set="audit" t-value="state.audit"/>
+            <div t-if="audit" class="mx-auto" style="max-width: 640px;">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <h3 class="mb-0" t-esc="audit.name"/>
+                        <div class="text-muted" t-esc="audit.shop"/>
+                    </div>
+                    <button class="btn btn-secondary" t-on-click="openAudit">Back</button>
+                </div>
+                <div class="d-flex gap-3 mb-3 text-center">
+                    <div class="flex-fill border rounded p-2">
+                        <div class="fs-4 fw-bold o_shelf_audit_checked" t-esc="audit.checked"/>
+                        <div class="small text-muted">Checked</div>
+                    </div>
+                    <div t-if="audit.mode !== 'free'" class="flex-fill border rounded p-2">
+                        <div class="fs-4 fw-bold" t-esc="audit.todo"/>
+                        <div class="small text-muted">To check</div>
+                    </div>
+                    <div class="flex-fill border rounded p-2">
+                        <div class="fs-4 fw-bold o_shelf_audit_accuracy"
+                             t-att-class="audit.checked and (audit.passed ? 'text-success' : 'text-danger')">
+                            <t t-esc="formatAccuracy(audit.accuracy)"/> %
+                        </div>
+                        <div class="small text-muted">Accuracy (target <t t-esc="formatAccuracy(audit.target)"/> %)</div>
+                    </div>
+                </div>
+
+                <t t-if="audit.state === 'in_progress'">
+                    <t t-set="current" t-value="line"/>
+                    <div t-if="current" class="card mb-3 o_shelf_audit_card">
+                        <div class="card-body">
+                            <h4 class="card-title" t-esc="current.product"/>
+                            <div class="text-muted small">
+                                <t t-esc="current.barcode"/><t t-if="current.shelf"> · <t t-esc="current.shelf"/></t>
+                            </div>
+                            <div class="my-3 text-center">
+                                <div class="small text-muted">The label must show</div>
+                                <div class="display-5 fw-bold o_shelf_audit_till" t-esc="format(current.till_price)"/>
+                            </div>
+                            <t t-if="!state.wrongMode">
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-success btn-lg o_shelf_audit_correct" t-on-click="() => this.record('correct')">
+                                        <i class="fa fa-check me-1"/>The label shows this price
+                                    </button>
+                                    <button class="btn btn-warning btn-lg o_shelf_audit_wrong" t-on-click="() => this.state.wrongMode = true">
+                                        The label shows another price
+                                    </button>
+                                    <button class="btn btn-danger btn-lg o_shelf_audit_missing" t-on-click="() => this.record('missing')">
+                                        No label on the shelf
+                                    </button>
+                                    <button class="btn btn-link" t-on-click="() => this.state.lineId = null">Cancel</button>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <label class="form-label" for="shelf_audit_seen">Price on the label</label>
+                                <input id="shelf_audit_seen" type="number" min="0" step="any" inputmode="decimal"
+                                       class="form-control form-control-lg o_shelf_audit_seen" t-model="state.seen"/>
+                                <div class="d-grid gap-2 mt-2">
+                                    <button class="btn btn-primary btn-lg o_shelf_audit_save_wrong" t-on-click="() => this.record('wrong')">Save</button>
+                                    <button class="btn btn-link" t-on-click="() => this.state.wrongMode = false">Back</button>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                    <div t-else="" class="mb-3">
+                        <button t-if="cameraSupported" class="btn btn-primary btn-lg w-100 mb-2 o_shelf_audit_camera"
+                                t-on-click="scanWithCamera">
+                            <i class="fa fa-camera me-1"/>Scan a label
+                        </button>
+                        <input t-ref="barcode" type="text" class="form-control form-control-lg o_shelf_audit_barcode"
+                               placeholder="Scan or type a barcode, then Enter" t-model="state.barcode"
+                               t-on-keydown="onBarcodeKeydown" autofocus="autofocus"/>
+                    </div>
+
+                    <div t-if="!current and todoLines.length" class="mb-3">
+                        <h5>To check</h5>
+                        <div class="list-group">
+                            <button t-foreach="todoLines" t-as="todo" t-key="todo.id"
+                                    class="list-group-item list-group-item-action d-flex justify-content-between o_shelf_audit_todo"
+                                    t-on-click="() => this.openLine(todo.id)">
+                                <span><t t-esc="todo.product"/></span>
+                                <span class="text-muted small" t-esc="todo.shelf"/>
+                            </button>
+                        </div>
+                    </div>
+                    <button t-if="!current and audit.checked" class="btn btn-secondary btn-lg w-100 mb-3 o_shelf_audit_finish"
+                            t-on-click="finish">Finish the audit</button>
+                </t>
+                <div t-else="" class="alert alert-info">This audit is finished.</div>
+
+                <div t-if="doneLines.length">
+                    <h5>Checked</h5>
+                    <ul class="list-group">
+                        <li t-foreach="doneLines" t-as="done" t-key="done.id"
+                            class="list-group-item d-flex justify-content-between gap-2">
+                            <span t-esc="done.product"/>
+                            <span t-att-class="{'text-success': done.result === 'correct', 'text-danger': done.result !== 'correct'}">
+                                <t t-esc="resultLabel(done.result)"/>
+                                <t t-if="done.result === 'wrong'"> (<t t-esc="format(done.seen_price)"/>)</t>
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
