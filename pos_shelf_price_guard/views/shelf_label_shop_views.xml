@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="shelf_label_shop_view_list" model="ir.ui.view">
+        <field name="name">shelf.label.shop.list</field>
+        <field name="model">shelf.label.shop</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="pos_config_ids" widget="many2many_tags"/>
+                <field name="pricelist_id"/>
+                <field name="label_count" string="Labels"/>
+                <field name="to_print_count"/>
+                <field name="accuracy" string="Accuracy (%)"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="shelf_label_shop_view_form" model="ir.ui.view">
+        <field name="name">shelf.label.shop.form</field>
+        <field name="model">shelf.label.shop</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_check_now" type="object" string="Check Prices Now" class="btn-primary"
+                            invisible="not id"/>
+                    <button name="action_start_audit" type="object" string="Start a Shelf Audit"
+                            invisible="not id or not label_count"/>
+                    <button name="action_mark_all_on_shelf" type="object" string="Shelves Are Up to Date"
+                            invisible="not id or not to_print_count"
+                            confirm="Every label to print will be recorded as already on the shelf, without printing. Use this once, when you start, if your shelves already show today's prices."/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_to_print" type="object" class="oe_stat_button" icon="print">
+                            <field name="to_print_count" widget="statinfo" string="To Print"/>
+                        </button>
+                        <button name="action_open_tomorrow" type="object" class="oe_stat_button" icon="calendar_month">
+                            <field name="tomorrow_count" widget="statinfo" string="Tomorrow"/>
+                        </button>
+                        <button name="action_open_to_remove" type="object" class="oe_stat_button" icon="close">
+                            <field name="remove_count" widget="statinfo" string="To Remove"/>
+                        </button>
+                        <button name="action_open_labels" type="object" class="oe_stat_button" icon="sell">
+                            <field name="label_count" widget="statinfo" string="Labels"/>
+                        </button>
+                        <button name="%(action_shelf_audit)d" type="action" class="oe_stat_button" icon="fact_check"
+                                context="{'search_default_shop_id': id, 'default_shop_id': id}">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="accuracy" nolabel="1"/> %</span>
+                                <span class="o_stat_text">Accuracy</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Main Street Store"/></h1>
+                    </div>
+                    <group>
+                        <group string="Tills and Prices">
+                            <field name="pos_config_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="pricelist_id" options="{'no_create': True}"/>
+                            <field name="fiscal_position_id" options="{'no_create': True}"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Labels">
+                            <field name="categ_ids" widget="many2many_tags" placeholder="Every product sold in the POS"/>
+                            <field name="lang"/>
+                            <field name="opening_time" widget="float_time"/>
+                        </group>
+                        <group string="Recent Shelf Accuracy">
+                            <field name="accuracy_days"/>
+                            <field name="accuracy_checked"/>
+                            <field name="overcharge_count"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_shelf_label_shop" model="ir.actions.act_window">
+        <field name="name">Label Shops</field>
+        <field name="res_model">shelf.label.shop</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a label shop</p>
+            <p>A label shop is one sales floor: the tills selling from its shelves and the pricelist
+               printed on its labels. Odoo then keeps every shelf label in step with the till.</p>
+        </field>
+    </record>
+</odoo>

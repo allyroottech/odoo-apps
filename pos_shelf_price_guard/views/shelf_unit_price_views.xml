@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="shelf_unit_price_view_list" model="ir.ui.view">
+        <field name="name">shelf.unit.price.list</field>
+        <field name="model">shelf.unit.price</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="quantity"/>
+                <field name="uom_id" options="{'no_create': True}"/>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company" placeholder="Every company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_shelf_unit_price" model="ir.actions.act_window">
+        <field name="name">Unit Prices on Labels</field>
+        <field name="res_model">shelf.unit.price</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Show unit prices on shelf labels</p>
+            <p>Products with a net content get a unit price in the first row of the same kind:
+               per kg, per 100 g, per litre, per lb...</p>
+        </field>
+    </record>
+</odoo>

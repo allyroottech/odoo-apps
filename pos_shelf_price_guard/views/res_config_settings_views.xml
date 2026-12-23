@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_shelf_price" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.pos.shelf.price</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pos_pricing_section']" position="after">
+                <block title="Shelf Prices" id="pos_shelf_price_section">
+                    <setting id="shelf_price_labels" string="Shelf Labels"
+                             help="Keep shelf labels in step with the till, in every label shop">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="shelf_price_tax_included" class="col-lg-5 o_light_label"/>
+                                <field name="shelf_price_tax_included" class="w-auto"/>
+                            </div>
+                            <div class="row">
+                                <label for="shelf_max_tiers" class="col-lg-5 o_light_label"/>
+                                <field name="shelf_max_tiers"/>
+                            </div>
+                        </div>
+                        <div class="mt8">
+                            <button name="%(pos_shelf_price_guard.action_shelf_label_shop)d" icon="east"
+                                    type="action" string="Label Shops" class="btn-link"/>
+                        </div>
+                        <div>
+                            <button name="%(pos_shelf_price_guard.action_shelf_unit_price)d" icon="east"
+                                    type="action" string="Unit Prices" class="btn-link"/>
+                        </div>
+                    </setting>
+                    <setting id="shelf_price_honor" string="Shelf Price at the Till"
+                             help="A line whose shelf label shows a lower price is flagged; who may charge the shelf price at this POS">
+                        <field name="pos_shelf_honor_rights"/>
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="pos_shelf_refresh_minutes" class="col-lg-5 o_light_label"/>
+                                <field name="pos_shelf_refresh_minutes"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="shelf_price_complaint" string="Price Complaints"
+                             help="On a complaint the customer pays the shelf price, less a bonus of this many times the difference">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="shelf_complaint_bonus_factor" string="Bonus (x difference)" class="col-lg-5 o_light_label"/>
+                                <field name="shelf_complaint_bonus_factor"/>
+                            </div>
+                            <div class="row" invisible="not shelf_complaint_bonus_factor">
+                                <label for="shelf_complaint_bonus_min" class="col-lg-5 o_light_label"/>
+                                <field name="shelf_complaint_bonus_min"/>
+                            </div>
+                            <div class="row" invisible="not shelf_complaint_bonus_factor">
+                                <label for="shelf_complaint_bonus_max" class="col-lg-5 o_light_label"/>
+                                <field name="shelf_complaint_bonus_max"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="shelf_price_mrp" string="MRP"
+                             help="Products with an MRP (Maximum Retail Price) must not cost more at the till">
+                        <field name="shelf_mrp_mode" widget="radio"/>
+                    </setting>
+                    <setting id="shelf_price_accuracy" string="Shelf Audits"
+                             help="Accuracy a shelf audit must reach to pass">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="shelf_accuracy_target" class="col-lg-5 o_light_label"/>
+                                <field name="shelf_accuracy_target"/>
+                            </div>
+                            <div class="row">
+                                <label for="shelf_accuracy_days" class="col-lg-5 o_light_label"/>
+                                <field name="shelf_accuracy_days"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

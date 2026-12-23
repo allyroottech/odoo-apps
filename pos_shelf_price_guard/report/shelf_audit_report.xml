@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_shelf_audit" model="ir.actions.report">
+        <field name="name">Shelf Audit Report</field>
+        <field name="model">shelf.audit</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pos_shelf_price_guard.report_shelf_audit</field>
+        <field name="print_report_name">'Shelf Audit - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_shelf_audit"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_shelf_audit">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="audit">
+                <t t-call="web.external_layout">
+                    <t t-set="currency" t-value="audit.currency_id"/>
+                    <div class="page">
+                        <h2>Shelf Price Audit <span t-field="audit.name"/></h2>
+                        <div class="row mt-3 mb-3">
+                            <div class="col-6">
+                                <div><strong>Shop:</strong> <span t-field="audit.shop_id"/></div>
+                                <div><strong>Audited by:</strong> <span t-field="audit.user_id"/></div>
+                                <div><strong>Method:</strong> <span t-field="audit.mode"/>
+                                    <t t-if="audit.mode == 'shelf'">(<span t-field="audit.shelf_filter"/>)</t>
+                                </div>
+                                <div><strong>Started:</strong> <span t-field="audit.date"/></div>
+                                <div t-if="audit.date_done"><strong>Finished:</strong> <span t-field="audit.date_done"/></div>
+                            </div>
+                            <div class="col-6">
+                                <div><strong>Labels checked:</strong> <span t-field="audit.checked_count"/></div>
+                                <div><strong>Correct:</strong> <span t-field="audit.correct_count"/></div>
+                                <div><strong>Wrong price:</strong> <span t-field="audit.wrong_count"/>
+                                    (<span t-field="audit.overcharge_count"/> showing less than the till)</div>
+                                <div><strong>No label:</strong> <span t-field="audit.missing_count"/></div>
+                                <div class="mt-2" style="font-size: 1.3em;">
+                                    <strong>Accuracy:</strong> <span t-field="audit.accuracy"/> %
+                                    (target <span t-field="audit.target"/> %):
+                                    <strong t-if="audit.passed" class="text-success">PASSED</strong>
+                                    <strong t-else="" class="text-danger">NOT PASSED</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <t t-set="errors" t-value="audit.line_ids.filtered(lambda l: l.result in ('wrong', 'missing'))"/>
+                        <h4 t-if="errors">Labels found wrong</h4>
+                        <table t-if="errors" class="table table-sm o_main_table">
+                            <thead>
+                                <tr>
+                                    <th>Shelf</th>
+                                    <th>Product</th>
+                                    <th>Barcode</th>
+                                    <th class="text-end">Till Price</th>
+                                    <th class="text-end">On Shelf</th>
+                                    <th>Result</th>
+                                    <th>Checked</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="errors" t-as="line">
+                                    <td t-out="line.shelf or ''"/>
+                                    <td t-out="line.product_id.display_name"/>
+                                    <td t-out="line.product_id.barcode or ''"/>
+                                    <td class="text-end"><span t-field="line.expected_price"/></td>
+                                    <td class="text-end">
+                                        <span t-if="line.result == 'wrong'" t-field="line.seen_price"/>
+                                        <span t-else="">-</span>
+                                    </td>
+                                    <td>
+                                        <span t-field="line.result"/>
+                                        <t t-if="line.overcharge"> (shelf below till)</t>
+                                    </td>
+                                    <td><span t-field="line.checked_date"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-if="errors" class="text-muted">
+                            Wrong and missing labels were put on the list of labels to print when the audit was finished.
+                        </p>
+                        <p t-if="not errors and audit.checked_count">Every label checked was right.</p>
+                        <p t-if="audit.todo_count" class="text-muted">
+                            <span t-field="audit.todo_count"/> label(s) of the audit were not checked.
+                        </p>
+                        <div t-if="audit.note" class="mt-3"><strong>Note:</strong> <span t-field="audit.note"/></div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

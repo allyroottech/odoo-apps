@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_shelf_price_guard.ShelfPriceDialog">
+        <Dialog title="this.title" size="'md'">
+            <t t-set="shelf" t-value="this.info"/>
+            <div class="o_shelf_price_dialog d-flex flex-column gap-3">
+                <div t-if="shelf and shelf.shelf !== undefined" class="o_shelf_price_compare">
+                    <div class="d-flex justify-content-between">
+                        <span>Price on the shelf label</span>
+                        <strong class="o_shelf_price_shelf" t-out="this.format(shelf.shelf)"/>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Price at the till</span>
+                        <strong class="o_shelf_price_till" t-out="this.format(shelf.till)"
+                                t-att-class="{'text-danger': shelf.overcharge}"/>
+                    </div>
+                    <div t-if="shelf.overcharge" class="alert alert-warning mt-2 mb-0">
+                        The shelf label shows a lower price. The label is on the list to print.
+                    </div>
+                    <div t-if="shelf.overcharge and this.canCharge" class="mt-2">
+                        <button class="btn btn-primary btn-lg w-100 o_shelf_charge_shelf" t-on-click="() => this.chargeShelf()">
+                            Charge the shelf price (<t t-out="this.format(shelf.shelf)"/>)
+                        </button>
+                    </div>
+                    <div t-if="shelf.overcharge and !this.canCharge" class="text-muted mt-2">
+                        Only cashiers allowed to change prices can charge the shelf price. Ask a manager.
+                    </div>
+                </div>
+                <div t-elif="!(shelf and shelf.mrp)" class="text-muted">
+                    This product has no shelf label in Odoo for this till and pricelist.
+                </div>
+                <div t-if="this.line.shelf_action === 'honored'" class="text-success">
+                    <i class="oi me-1" data-icon="check"/>Shelf price charged on this line.
+                </div>
+                <div t-if="this.line.shelf_action === 'complaint'" class="text-success">
+                    <i class="oi me-1" data-icon="check"/>Price complaint settled on this line.
+                </div>
+
+                <div class="o_shelf_complaint border-top pt-3">
+                    <h5>Price complaint</h5>
+                    <p class="text-muted small mb-2">
+                        The customer saw a lower price on the shelf. Check the label, then enter the price it shows.
+                    </p>
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="text-nowrap" for="shelf_seen_price">Price on the shelf</label>
+                        <input id="shelf_seen_price" type="number" min="0" step="any" inputmode="decimal"
+                               class="form-control o_shelf_seen_price" t-model.proxy="this.state.seen"/>
+                    </div>
+                    <t t-set="claim" t-value="this.complaint"/>
+                    <div t-if="claim" class="mt-2 small">
+                        <div class="d-flex justify-content-between">
+                            <span>Difference</span><span t-out="this.format(claim.difference)"/>
+                        </div>
+                        <div t-if="claim.bonus" class="d-flex justify-content-between">
+                            <span>Bonus</span><span t-out="this.format(claim.bonus)"/>
+                        </div>
+                        <div class="d-flex justify-content-between fw-bold">
+                            <span>Customer pays</span><span class="o_shelf_complaint_pays" t-out="this.format(claim.pays)"/>
+                        </div>
+                    </div>
+                    <div t-elif="this.seenPrice !== null" class="mt-2 small text-muted">
+                        Not lower than the till price: nothing to give back.
+                    </div>
+                    <button class="btn btn-secondary w-100 mt-2 o_shelf_settle_complaint"
+                            t-att-disabled="!claim or !this.canCharge" t-on-click="() => this.settleComplaint()">
+                        Settle the complaint
+                    </button>
+                    <div t-if="!this.canCharge" class="text-muted small mt-1">
+                        Only cashiers allowed to change prices can settle a complaint.
+                    </div>
+                </div>
+
+                <div t-if="shelf and shelf.mrp" class="o_shelf_mrp border-top pt-3">
+                    <div class="d-flex justify-content-between">
+                        <span>MRP (taxes included)</span><strong t-out="this.format(shelf.mrp)"/>
+                    </div>
+                    <div t-if="shelf.aboveMrp" class="alert alert-danger mt-2 mb-2">
+                        This line costs <t t-out="this.format(shelf.mrpPrice)"/>, more than the MRP.
+                    </div>
+                    <button t-if="shelf.aboveMrp" class="btn btn-primary w-100 o_shelf_charge_mrp" t-on-click="() => this.chargeMrp()">
+                        Charge the MRP (<t t-out="this.format(shelf.mrp)"/>)
+                    </button>
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-secondary btn-lg" t-on-click="() => this.props.close()">Close</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

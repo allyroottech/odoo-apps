@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="shelf_price_event_view_list" model="ir.ui.view">
+        <field name="name">shelf.price.event.list</field>
+        <field name="model">shelf.price.event</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="event_type in ('overcharge', 'above_mrp')">
+                <field name="date"/>
+                <field name="event_type"/>
+                <field name="shop_id" optional="show"/>
+                <field name="config_id" optional="hide"/>
+                <field name="order_id"/>
+                <field name="product_id"/>
+                <field name="cashier"/>
+                <field name="qty" optional="hide"/>
+                <field name="shelf_price"/>
+                <field name="till_price"/>
+                <field name="charged_price"/>
+                <field name="bonus" optional="hide"/>
+                <field name="amount" sum="Total"/>
+                <field name="verified" optional="show"/>
+                <field name="note" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="shelf_price_event_view_form" model="ir.ui.view">
+        <field name="name">shelf.price.event.form</field>
+        <field name="model">shelf.price.event</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="event_type" readonly="1"/>
+                            <field name="date" readonly="1"/>
+                            <field name="shop_id" readonly="1"/>
+                            <field name="config_id" readonly="1"/>
+                            <field name="order_id" readonly="1"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="label_id" readonly="1"/>
+                            <field name="cashier" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="qty" readonly="1"/>
+                            <field name="shelf_price" readonly="1"/>
+                            <field name="till_price" readonly="1"/>
+                            <field name="charged_price" readonly="1"/>
+                            <field name="bonus" readonly="1" invisible="not bonus"/>
+                            <field name="amount" readonly="1"/>
+                            <field name="verified" readonly="1"/>
+                            <field name="note"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="shelf_price_event_view_search" model="ir.ui.view">
+        <field name="name">shelf.price.event.search</field>
+        <field name="model">shelf.price.event</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="order_id"/>
+                <field name="cashier"/>
+                <field name="shop_id"/>
+                <filter name="overcharge" string="Sold Above Shelf Price" domain="[('event_type', '=', 'overcharge')]"/>
+                <filter name="honored" string="Shelf Price Charged" domain="[('event_type', '=', 'honored')]"/>
+                <filter name="complaint" string="Price Complaints" domain="[('event_type', '=', 'complaint')]"/>
+                <filter name="mrp" string="MRP" domain="[('event_type', 'in', ('mrp_capped', 'above_mrp'))]"/>
+                <separator/>
+                <filter name="not_verified" string="Not Matching Odoo Label" domain="[('event_type', 'in', ('honored', 'complaint')), ('verified', '=', False)]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_type" string="Event" context="{'group_by': 'event_type'}"/>
+                    <filter name="group_shop" string="Label Shop" context="{'group_by': 'shop_id'}"/>
+                    <filter name="group_cashier" string="Cashier" context="{'group_by': 'cashier'}"/>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="shelf_price_event_view_pivot" model="ir.ui.view">
+        <field name="name">shelf.price.event.pivot</field>
+        <field name="model">shelf.price.event</field>
+        <field name="arch" type="xml">
+            <pivot string="Shelf Price Events" sample="1">
+                <field name="event_type" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="action_shelf_price_event" model="ir.actions.act_window">
+        <field name="name">Shelf Price Events</field>
+        <field name="res_model">shelf.price.event</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="search_view_id" ref="shelf_price_event_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No price event yet</p>
+            <p>Sales where the till charged more than the shelf or the MRP, shelf prices charged by the
+               cashier and price complaints show up here, by cashier and product.</p>
+        </field>
+    </record>
+</odoo>

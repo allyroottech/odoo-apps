@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_shelf_label_a4" model="ir.actions.report">
+        <field name="name">Shelf Labels (A4)</field>
+        <field name="model">shelf.label</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pos_shelf_price_guard.report_shelf_label_a4</field>
+        <field name="paperformat_id" ref="product.paperformat_label_sheet"/>
+        <field name="print_report_name">'Shelf Labels'</field>
+        <field name="binding_model_id" eval="False"/>
+    </record>
+    <record id="action_report_shelf_label_roll" model="ir.actions.report">
+        <field name="name">Shelf Labels (Label Printer)</field>
+        <field name="model">shelf.label</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pos_shelf_price_guard.report_shelf_label_roll</field>
+        <field name="paperformat_id" ref="paperformat_shelf_label_roll"/>
+        <field name="print_report_name">'Shelf Labels'</field>
+        <field name="binding_model_id" eval="False"/>
+    </record>
+
+    <!-- One label: ``item`` from report.pos_shelf_price_guard.report_shelf_label_a4 -->
+    <template id="shelf_label_content">
+        <t t-set="currency" t-value="item['currency']"/>
+        <div class="o_shelf_label_name"
+             style="font-weight: bold; font-size: 11px; line-height: 13px; height: 26px; overflow: hidden;"
+             t-out="item['name']"/>
+        <div style="height: 13px; font-size: 9px; line-height: 13px; overflow: hidden;">
+            <t t-if="item['promo']">
+                <span style="background-color: #000; color: #fff; padding: 0 3px; font-weight: bold;">PROMO</span>
+                <span style="text-decoration: line-through; margin-left: 3px;" t-out="item['regular_price']"
+                      t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+            </t>
+            <span t-if="item['promo_tag']" style="font-weight: bold; margin-left: 3px;" t-out="item['promo_tag']"/>
+        </div>
+        <div class="o_shelf_label_price" style="font-size: 24px; font-weight: bold; line-height: 28px; text-align: right;">
+            <span t-out="item['price']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+        </div>
+        <div style="font-size: 8px; line-height: 10px; text-align: right; height: 20px; overflow: hidden;">
+            <div t-if="item['unit_price']">
+                <span t-out="item['unit_price']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                / <span t-out="item['unit_label']"/>
+            </div>
+            <div t-if="item['tiers']">
+                <t t-foreach="item['tiers']" t-as="tier">
+                    <span style="margin-left: 4px;">
+                        <t t-out="'%g' % tier['qty']"/>+:
+                        <span t-out="tier['price']" t-options="{'widget': 'monetary', 'display_currency': currency}"/> each
+                    </span>
+                </t>
+            </div>
+        </div>
+        <div t-if="item['mrp']" style="font-size: 8px; line-height: 10px;">
+            MRP <span t-out="item['mrp']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+            (incl. of all taxes)
+            <t t-if="item['saving']">
+                · You save <span t-out="item['saving']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+            </t>
+        </div>
+        <div style="font-size: 7px; line-height: 9px; overflow: hidden; height: 18px;">
+            <t t-if="item['barcode']">
+                <div t-out="item['barcode']" style="float: left;"
+                     t-options="{'widget': 'barcode', 'symbology': 'auto', 'quiet': 0, 'img_style': 'width:28mm;height:4mm'}"/>
+            </t>
+            <div style="text-align: right;">
+                <span t-out="item['barcode'] or item['code']"/>
+                <span t-if="item['shelf']"> · <t t-out="item['shelf']"/></span>
+                <span t-if="item['date']"> · <t t-out="item['date']" t-options="{'widget': 'date'}"/></span>
+                <span t-if="not item['tax_included']"> · Tax excl.</span>
+            </div>
+        </div>
+    </template>
+
+    <!-- web.basic_layout: Odoo's report page (UTF-8, report styles with border-box sizing) -->
+    <template id="report_shelf_label_a4">
+        <t t-call="web.basic_layout">
+            <!-- The label is a div: wkhtmltopdf ignores border-box sizing on table cells. -->
+            <t t-set="label_style" t-value="'box-sizing: border-box; width: %.2fmm; height: %.2fmm; padding: %s; overflow: hidden;' % (layout['label_width'], layout['label_height'], layout['padding'])"/>
+            <t t-foreach="pages" t-as="page">
+                <div class="page o_shelf_labels" t-att-style="not page_last and 'page-break-after: always;' or None">
+                    <table t-attf-style="border-collapse: collapse; table-layout: fixed; width: {{ '%.2f' % layout['page_width'] }}mm;">
+                        <t t-foreach="range(0, len(page), layout['columns'])" t-as="row_start">
+                            <tr>
+                                <t t-foreach="page[row_start:row_start + layout['columns']]" t-as="item">
+                                    <td t-attf-style="width: {{ '%.2f' % layout['label_width'] }}mm; padding: 0; vertical-align: top;">
+                                        <div t-attf-style="{{ label_style }} outline: 1px dotted #bbb; outline-offset: -1px;">
+                                            <t t-call="pos_shelf_price_guard.shelf_label_content"/>
+                                        </div>
+                                    </td>
+                                </t>
+                            </tr>
+                        </t>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_shelf_label_roll">
+        <t t-call="web.basic_layout">
+            <t t-foreach="items" t-as="item">
+                <div class="page o_shelf_labels" t-attf-style="{{ not item_last and 'page-break-after: always;' or '' }} box-sizing: border-box; width: {{ '%.2f' % layout['label_width'] }}mm; height: {{ '%.2f' % layout['label_height'] }}mm; padding: {{ layout['padding'] }}; overflow: hidden;">
+                    <t t-call="pos_shelf_price_guard.shelf_label_content"/>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

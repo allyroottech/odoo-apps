@@ -1,0 +1,19 @@
+id,name,model_id,group_id/id,operation,domain
+access_shelf_label_shop_user,shelf.label.shop user,shelf.label.shop,point_of_sale.group_pos_user,r,
+access_shelf_label_shop_manager,shelf.label.shop manager,shelf.label.shop,point_of_sale.group_pos_manager,crud,
+access_shelf_label_user,shelf.label user,shelf.label,point_of_sale.group_pos_user,ru,
+access_shelf_label_manager,shelf.label manager,shelf.label,point_of_sale.group_pos_manager,crud,
+access_shelf_audit_user,shelf.audit user,shelf.audit,point_of_sale.group_pos_user,cru,
+access_shelf_audit_manager,shelf.audit manager,shelf.audit,point_of_sale.group_pos_manager,crud,
+access_shelf_audit_line_user,shelf.audit.line user,shelf.audit.line,point_of_sale.group_pos_user,cru,
+access_shelf_audit_line_manager,shelf.audit.line manager,shelf.audit.line,point_of_sale.group_pos_manager,crud,
+access_shelf_price_event_manager,shelf.price.event manager,shelf.price.event,point_of_sale.group_pos_manager,rud,
+access_shelf_label_print_user,shelf.label.print user,shelf.label.print,point_of_sale.group_pos_user,cru,
+rule_shelf_label_shop_company,Label shop: multi-company,shelf.label.shop,,crud,"[('company_id', 'in', company_ids)]"
+rule_shelf_label_company,Shelf label: multi-company,shelf.label,,crud,"[('company_id', 'in', company_ids)]"
+rule_shelf_audit_company,Shelf audit: multi-company,shelf.audit,,crud,"[('company_id', 'in', company_ids)]"
+rule_shelf_audit_line_company,Shelf audit line: multi-company,shelf.audit.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_shelf_price_event_company,Shelf price event: multi-company,shelf.price.event,,crud,"[('company_id', 'in', company_ids)]"
+access_shelf_unit_price_user,shelf.unit.price user,shelf.unit.price,point_of_sale.group_pos_user,r,
+access_shelf_unit_price_manager,shelf.unit.price manager,shelf.unit.price,point_of_sale.group_pos_manager,crud,
+rule_shelf_unit_price_company,Unit price on labels: multi-company,shelf.unit.price,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
