@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tip_pool_form_payroll" model="ir.ui.view">
+        <field name="name">tip.pool.form.payroll</field>
+        <field name="model">tip.pool</field>
+        <field name="inherit_id" ref="pos_tip_pool.view_tip_pool_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_payslips" type="object" class="oe_stat_button" icon="description"
+                        invisible="not payslip_input_count" groups="hr_payroll.group_hr_payroll_user">
+                    <field name="payslip_input_count" widget="statinfo" string="Payslips"/>
+                </button>
+            </div>
+            <xpath expr="//field[@name='member_ids']/list/field[@name='amount_total']" position="after">
+                <field name="payslip_id" optional="show" groups="hr_payroll.group_hr_payroll_user"/>
+            </xpath>
+            <!-- A pool paid through payroll can be paid out again for people whose payslip was missing. -->
+        </field>
+    </record>
+</odoo>

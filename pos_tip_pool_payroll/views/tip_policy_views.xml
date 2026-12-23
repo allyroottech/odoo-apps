@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tip_policy_form_payroll" model="ir.ui.view">
+        <field name="name">tip.policy.form.payroll</field>
+        <field name="model">tip.policy</field>
+        <field name="inherit_id" ref="pos_tip_pool.view_tip_policy_form"/>
+        <field name="arch" type="xml">
+            <field name="payout_journal_id" position="after">
+                <field name="payslip_rule_id" options="{'no_create': True}"
+                       invisible="payout_mode != 'payroll'" required="payout_mode == 'payroll'"/>
+            </field>
+        </field>
+    </record>
+</odoo>
